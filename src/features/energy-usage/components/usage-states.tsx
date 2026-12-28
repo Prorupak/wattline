@@ -44,7 +44,12 @@ export function UnavailableNotice({
         <StateNotice
           tone="error"
           title="This address cannot be read"
-          action={back("Show the latest 30 days", pathname)}
+          action={back(
+            pathname === "/account"
+              ? "Show the default account"
+              : "Show the latest 30 days",
+            pathname,
+          )}
         >
           {state.messages.join(" ")}
         </StateNotice>

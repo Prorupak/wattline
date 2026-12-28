@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { DataQuality } from "@/features/energy-usage/components/summary/data-quality";
 import { Overview } from "@/features/energy-usage/components/overview/overview";
 import { OverviewSkeleton } from "@/features/energy-usage/components/overview/overview-skeleton";
 import { UnavailableNotice } from "@/features/energy-usage/components/usage-states";
@@ -65,7 +66,37 @@ describe("Overview", () => {
   });
 });
 
+describe("DataQuality", () => {
+  it("does not lose a tenth to floating point", async () => {
+    const report = await residentialReport("2026-11-01", "2026-11-30");
+    render(
+      <DataQuality
+        summary={{
+          ...report.summary,
+          availableDays: 57,
+          expectedDays: 100,
+          coveragePercent: (57 / 100) * 100,
+        }}
+      />,
+    );
+    expect(screen.getByText("57%")).toBeDefined();
+  });
+});
+
 describe("UnavailableNotice", () => {
+  it.each([
+    ["/", "Show the latest 30 days"],
+    ["/account", "Show the default account"],
+  ])("offers a way back from a bad address on %s", (pathname, label) => {
+    render(
+      <UnavailableNotice
+        state={{ status: "validation-failure", messages: ["Bad."] }}
+        pathname={pathname}
+      />,
+    );
+    expect(screen.getByRole("link", { name: label })).toBeDefined();
+  });
+
   it("offers a retry only when one can be run", () => {
     const { rerender } = render(
       <UnavailableNotice state={{ status: "provider-failure" }} pathname="/" />,

@@ -31,7 +31,7 @@ export function AppShell({
     <div className="lg:grid lg:grid-cols-[18rem_minmax(0,1fr)]">
       <a
         href="#main"
-        className="sr-only z-30 rounded-control bg-primary px-3 py-2 text-body text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+        className="sr-only z-30 rounded-control bg-primary px-3 py-2 text-body text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:px-3 focus:py-2"
       >
         Skip to content
       </a>
