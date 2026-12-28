@@ -146,7 +146,7 @@ Last run on Node 24.24:
 | Suite                       | Result                                                                   |
 | --------------------------- | ------------------------------------------------------------------------ |
 | Unit and component (Vitest) | 259 passed                                                               |
-| Browser (Playwright)        | 282 passed, 13 skipped: 59 tests on five projects                        |
+| Browser (Playwright)        | 287 passed, 13 skipped: 60 tests on five projects                        |
 | Failure and recovery        | 16 passed: 4 tests on desktop Chromium, mobile Chromium, Firefox, WebKit |
 
 The five projects are desktop and mobile Chromium, desktop Firefox, and desktop and mobile WebKit. Skipped runs are tap tests on desktop and keyboard-order tests on phones.
