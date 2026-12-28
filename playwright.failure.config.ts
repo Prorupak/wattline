@@ -9,7 +9,6 @@ export default defineConfig({
   outputDir: "test-results/failure",
   forbidOnly: true,
   reporter: "list",
-  // One flag file breaks the whole server, so the tests take turns.
   workers: 1,
   use: {
     baseURL: `http://localhost:${PORT}`,

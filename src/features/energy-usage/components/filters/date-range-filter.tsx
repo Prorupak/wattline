@@ -1,9 +1,12 @@
 "use client";
 
 import { CalendarBlankIcon } from "@phosphor-icons/react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useLayoutEffect, useState } from "react";
-import { useDashboardNavigation } from "@/components/navigation/dashboard-navigation";
+import {
+  useDashboardNavigation,
+  useSelectedQuery,
+} from "@/components/navigation/dashboard-navigation";
 import { dashboardHref } from "@/features/accounts/dashboard-params";
 import { containsRange, type DateRange } from "@/lib/dates/date-range";
 import {
@@ -33,16 +36,14 @@ export function DateRangeFilter({
   rangeLabel: string | null;
 }) {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   const { pending, navigate } = useDashboardNavigation();
-  const current = new URLSearchParams(pending?.query ?? searchParams);
-  // The dialog belongs to the selection it was opened on. A draft made from one
-  // range must not stay open over another, as after the back button.
-  const [openedOn, setOpenedOn] = useState<string | null>(null);
-  if (openedOn !== null && openedOn !== current.toString()) setOpenedOn(null);
-  const isOpen = openedOn !== null;
+  const query = useSelectedQuery();
+  const current = new URLSearchParams(query);
+  const [openForQuery, setOpenForQuery] = useState<string | null>(null);
+  if (openForQuery !== null && openForQuery !== query) setOpenForQuery(null);
+  const isOpen = openForQuery !== null;
   // A route that is hidden keeps its state. A dialog should not come back with it.
-  useLayoutEffect(() => () => setOpenedOn(null), []);
+  useLayoutEffect(() => () => setOpenForQuery(null), []);
 
   // While a choice is loading, the control shows the choice.
   const incoming =
@@ -89,7 +90,7 @@ export function DateRangeFilter({
           type="button"
           aria-haspopup="dialog"
           aria-pressed={isCustom}
-          onClick={() => setOpenedOn(current.toString())}
+          onClick={() => setOpenForQuery(query)}
           className={`${SEGMENT} col-span-4 inline-flex items-center justify-center gap-2 border-t sm:border-t-0 sm:border-l`}
         >
           <CalendarBlankIcon aria-hidden className="size-4" />
@@ -109,9 +110,9 @@ export function DateRangeFilter({
               : null
           }
           coverage={coverage}
-          onClose={() => setOpenedOn(null)}
+          onClose={() => setOpenForQuery(null)}
           onApply={(applied) => {
-            setOpenedOn(null);
+            setOpenForQuery(null);
             choose(applied);
           }}
         />

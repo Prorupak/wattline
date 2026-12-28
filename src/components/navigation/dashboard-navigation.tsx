@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   createContext,
   useContext,
@@ -66,4 +66,11 @@ export function useDashboardNavigation(): DashboardNavigation {
     throw new Error("This needs a DashboardNavigationProvider above it.");
   }
   return value;
+}
+
+/** The query string on screen, or the one on its way if a choice is loading. */
+export function useSelectedQuery(): string {
+  const searchParams = useSearchParams();
+  const { pending } = useDashboardNavigation();
+  return pending?.query ?? searchParams.toString();
 }

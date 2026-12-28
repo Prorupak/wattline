@@ -1,4 +1,3 @@
-// Builds a copy of the app whose provider can be broken, then serves it.
 import { execFileSync, spawn } from "node:child_process";
 import { cpSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";

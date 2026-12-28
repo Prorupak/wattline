@@ -60,7 +60,6 @@ const STATES = [
   { name: "unknown page", path: "/nowhere", shows: "could not be found" },
 ];
 
-/** Lists each violation with the elements it names, so a failure is readable. */
 export async function violations(page: Page) {
   const { violations } = await new AxeBuilder({ page })
     .withTags(WCAG_TAGS)

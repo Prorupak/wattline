@@ -28,7 +28,6 @@ for (const [mode, title] of [
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations.map(({ id }) => id)).toEqual([]);
 
-    // Still broken: the retry asks again and the notice stays.
     const answered = page.waitForResponse((response) =>
       response.url().startsWith(new URL("/", page.url()).href),
     );

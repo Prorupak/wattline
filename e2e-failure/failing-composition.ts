@@ -1,7 +1,3 @@
-/**
- * Replaces `src/server/composition.ts` in a throwaway copy of the project, so
- * the browser suite can break the provider. It never ships.
- */
 import "server-only";
 import { existsSync, readFileSync } from "node:fs";
 import { MockEnergyRepository } from "@/features/energy-usage/data/providers/mock-energy-repository";

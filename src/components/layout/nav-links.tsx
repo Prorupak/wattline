@@ -6,8 +6,8 @@ import {
   ListBulletsIcon,
 } from "@phosphor-icons/react";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
-import { useDashboardNavigation } from "@/components/navigation/dashboard-navigation";
+import { usePathname } from "next/navigation";
+import { useSelectedQuery } from "@/components/navigation/dashboard-navigation";
 import { dashboardHref } from "@/features/accounts/dashboard-params";
 
 const DESTINATIONS = [
@@ -73,14 +73,6 @@ export function NavList({
 
 export function NavLinks({ variant }: { variant: Variant }) {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const { pending } = useDashboardNavigation();
-  return (
-    <NavList
-      variant={variant}
-      pathname={pathname}
-      // A choice still loading goes with the reader to the next page.
-      search={pending?.query ?? searchParams.toString()}
-    />
-  );
+  const query = useSelectedQuery();
+  return <NavList variant={variant} pathname={pathname} search={query} />;
 }

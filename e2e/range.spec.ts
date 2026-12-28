@@ -161,10 +161,6 @@ test("closes the date dialog when the browser goes back", async ({ page }) => {
   await preset(page, 90).click();
   await expect(page).toHaveURL(/from=2026-09-02/);
   await openCustomRange(page);
-  // The last day of the data is not today, and must not be announced as it.
-  await expect(
-    dialog(page).getByRole("button", { name: /^Today/ }),
-  ).toHaveCount(0);
   await page.goBack();
   await expect(page).toHaveURL(/from=2026-06-01/);
   await expect(dialog(page)).toBeHidden();
@@ -182,4 +178,17 @@ test("fits the history table on the narrowest phones", async ({ page }) => {
     await expect(page.locator("main h1")).toBeVisible();
     expect(await overflow(page), path).toBeLessThanOrEqual(0);
   }
+});
+
+test("does not announce the last day of the data as today", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await openCustomRange(page);
+  await expect(
+    dialog(page).getByRole("button", { name: /30 November 2026/ }),
+  ).toBeVisible();
+  await expect(
+    dialog(page).getByRole("button", { name: /^Today/ }),
+  ).toHaveCount(0);
 });

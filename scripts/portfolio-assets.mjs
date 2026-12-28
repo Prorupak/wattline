@@ -1,5 +1,3 @@
-// Regenerates the README screenshots, the social preview and the touch icon
-// from a running production build: `node scripts/portfolio-assets.mjs <url>`.
 import { chromium, devices } from "@playwright/test";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 

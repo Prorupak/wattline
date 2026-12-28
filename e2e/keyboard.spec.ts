@@ -3,8 +3,7 @@ import { account, dialog, expect, nav, preset, test } from "./support";
 
 const HOME = "from=2026-11-01&to=2026-11-30";
 
-/** True when the focused control, or what stands in for it, is outlined. */
-const focusIsVisible = (page: Page) =>
+const focusIsOutlinedOrOffPage = (page: Page) =>
   page.evaluate(() => {
     const active = document.activeElement;
     if (active === null || active === document.body) return true;
@@ -32,7 +31,7 @@ const tabKey = (browserName: string) =>
 async function tabTo(page: Page, key: string, matches: () => Promise<boolean>) {
   for (let presses = 0; presses < 80; presses += 1) {
     await page.keyboard.press(key);
-    expect(await focusIsVisible(page)).toBe(true);
+    expect(await focusIsOutlinedOrOffPage(page)).toBe(true);
     if (await matches()) return;
   }
   throw new Error("Tab never reached the control");
@@ -77,7 +76,10 @@ test("shows focus on every stop of each page", async ({
     await expect(account(page)).toBeVisible();
     for (let presses = 0; presses < 40; presses += 1) {
       await page.keyboard.press(key);
-      expect(await focusIsVisible(page), `${path}, stop ${presses}`).toBe(true);
+      expect(
+        await focusIsOutlinedOrOffPage(page),
+        `${path}, stop ${presses}`,
+      ).toBe(true);
     }
   }
 });
