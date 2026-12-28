@@ -8,6 +8,7 @@ import {
   formatDays,
   formatKwh,
 } from "../../presentation/format";
+import { csvFileName } from "../../presentation/csv";
 import { labelDays } from "../../presentation/view-model";
 import { EmptyNotice, PartialNotice } from "../usage-states";
 import { HistoryExplorer } from "./history-explorer";
@@ -46,6 +47,7 @@ export function UsageHistory({
                 days={labelDays(days)}
                 scope={`${account.id}:${range.from}:${range.to}`}
                 period={formatDateRange(range)}
+                fileName={csvFileName(account.reference, range)}
               />
             </Panel>
           </div>

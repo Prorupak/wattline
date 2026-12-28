@@ -1,7 +1,13 @@
 "use client";
 
-import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
+import {
+  CaretLeftIcon,
+  CaretRightIcon,
+  DownloadSimpleIcon,
+} from "@phosphor-icons/react";
+import { useId } from "react";
 import { secondaryButtonClass } from "@/components/ui/button";
+import { toCsv } from "../../presentation/csv";
 import {
   filterDays,
   nextSort,
@@ -15,6 +21,7 @@ import {
   QUALITY_LABELS,
   type LabelledDay,
 } from "../../presentation/view-model";
+import { downloadCsv } from "./download-csv";
 import { useHistoryPreferences } from "./history-preferences";
 import { ReadingsTable } from "./readings-table";
 
@@ -40,11 +47,13 @@ export function HistoryExplorer({
   days,
   scope,
   period,
+  fileName,
 }: {
   days: readonly LabelledDay[];
   /** Changes with the account and range, which sends the table to page one. */
   scope: string;
   period: string;
+  fileName: string;
 }) {
   const [{ filter, sort, pageSize, paging }, setPreferences] =
     useHistoryPreferences();
@@ -55,6 +64,7 @@ export function HistoryExplorer({
     pageSize,
   );
   const order = ORDER_NAMES[sort.key][sort.direction];
+  const noteId = useId();
   const goTo = (number: number) =>
     setPreferences((current) => ({
       ...current,
@@ -113,7 +123,21 @@ export function HistoryExplorer({
             ))}
           </select>
         </label>
+        <button
+          type="button"
+          disabled={page.total === 0}
+          onClick={() => downloadCsv(fileName, toCsv(matching))}
+          aria-describedby={noteId}
+          className={`${secondaryButtonClass} h-11! sm:ml-auto sm:h-10!`}
+        >
+          <DownloadSimpleIcon aria-hidden className="size-4" />
+          Download CSV
+        </button>
       </div>
+      <p id={noteId} className="mb-3 text-caption text-muted-foreground">
+        The file holds every matching row, not just this page. All data is
+        fictional.
+      </p>
 
       <p aria-live="polite" className="text-caption text-muted-foreground">
         <span>

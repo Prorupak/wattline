@@ -25,6 +25,13 @@ function Providers({ children }: { children: ReactNode }) {
 
 const wrapper = { wrapper: Providers };
 
+const download = vi.hoisted(() =>
+  vi.fn<(fileName: string, csv: string) => void>(),
+);
+vi.mock("@/features/energy-usage/components/history/download-csv", () => ({
+  downloadCsv: download,
+}));
+
 afterEach(cleanup);
 
 function rowFor(date: string) {
@@ -129,6 +136,23 @@ describe("history exploration", () => {
 
     await press("Consumption");
     expect(header().getAttribute("aria-sort")).toBe("ascending");
+  });
+
+  it("exports every match in the order shown, not just this page", async () => {
+    await renderNovember();
+    await press("Consumption");
+    await select("Reading quality", "measured");
+    await press("Next page");
+    await press("Download CSV");
+
+    const [fileName, csv] = download.mock.calls[0] ?? [];
+    expect(fileName).toBe(
+      "wattline-demo-WL-R-100201-2026-11-01_2026-11-30.csv",
+    );
+    const lines = csv?.split("\r\n").filter(Boolean) ?? [];
+    // 30 days less 2 estimated and 1 without a reading, plus the header.
+    expect(lines).toHaveLength(28);
+    expect(lines[1]).toMatch(/^2026-11-21,13\.\d+,Measured$/);
   });
 
   it("says so when the filter matches nothing", async () => {
