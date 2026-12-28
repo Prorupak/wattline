@@ -52,6 +52,11 @@ const STATES = [
     path: "/?account=acc-unknown-99",
     shows: "Account not found",
   },
+  {
+    name: "unknown account on the account page",
+    path: "/account?account=acc-unknown-99",
+    shows: "Account not found",
+  },
   { name: "unknown page", path: "/nowhere", shows: "could not be found" },
 ];
 
@@ -80,6 +85,7 @@ for (const scheme of ["light", "dark"] as const) {
           await summary.click();
         }
         expect(await violations(page)).toEqual([]);
+        await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
       });
     }
 
