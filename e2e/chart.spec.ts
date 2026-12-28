@@ -36,3 +36,19 @@ test("never widens a narrow screen, even on the first frame", async ({
   await expect(page.locator("html")).not.toHaveAttribute("data-overflowed");
   expect(await overflow(page)).toBeLessThanOrEqual(0);
 });
+
+test("names a bar and a day when tapped", async ({ page, hasTouch }) => {
+  test.skip(!hasTouch, "Needs a touch screen.");
+  await page.goto("/?from=2026-03-01&to=2026-03-31");
+  const bars = page
+    .getByRole("application")
+    .locator(".recharts-bar-rectangle path");
+  await bars.first().tap();
+  await expect(page.locator(".recharts-tooltip-wrapper")).toContainText(
+    "Sun 1 Mar",
+  );
+
+  const days = page.locator("[data-quality]");
+  await days.nth(17).tap();
+  await expect(page.getByText("18 Mar 2026: No reading")).toBeVisible();
+});

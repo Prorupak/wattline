@@ -25,9 +25,13 @@ const focusIsVisible = (page: Page) =>
     });
   });
 
-async function tabTo(page: Page, matches: () => Promise<boolean>) {
+/** Safari leaves links out of the Tab order unless Option is held. */
+const tabKey = (browserName: string) =>
+  browserName === "webkit" ? "Alt+Tab" : "Tab";
+
+async function tabTo(page: Page, key: string, matches: () => Promise<boolean>) {
   for (let presses = 0; presses < 80; presses += 1) {
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(key);
     expect(await focusIsVisible(page)).toBe(true);
     if (await matches()) return;
   }
@@ -38,9 +42,13 @@ test.beforeEach(({ isMobile }) => {
   test.skip(isMobile, "Keyboard order is checked on the desktop layout.");
 });
 
-test("skips to the content and moves between pages", async ({ page }) => {
+test("skips to the content and moves between pages", async ({
+  page,
+  browserName,
+}) => {
+  const key = tabKey(browserName);
   await page.goto(`/?${HOME}`);
-  await page.keyboard.press("Tab");
+  await page.keyboard.press(key);
   const skip = page.getByRole("link", { name: "Skip to content" });
   await expect(skip).toBeFocused();
   await page.keyboard.press("Enter");
@@ -50,7 +58,7 @@ test("skips to the content and moves between pages", async ({ page }) => {
   const history = nav(page, /Usage history/);
   // The prerendered shell's links carry no range until the request streams in.
   await expect(history).toHaveAttribute("href", `/usage?${HOME}`);
-  await tabTo(page, () =>
+  await tabTo(page, key, () =>
     history.evaluate((element) => element === document.activeElement),
   );
   await page.keyboard.press("Enter");
@@ -58,13 +66,17 @@ test("skips to the content and moves between pages", async ({ page }) => {
   await expect(page).toHaveTitle("Usage history | Wattline");
 });
 
-test("shows focus on every stop of each page", async ({ page }) => {
+test("shows focus on every stop of each page", async ({
+  page,
+  browserName,
+}) => {
+  const key = tabKey(browserName);
   for (const path of [`/?${HOME}`, `/usage?${HOME}`, "/account"]) {
     await page.goto(path);
     await expect(page.locator("main h1")).toBeVisible();
     await expect(account(page)).toBeVisible();
     for (let presses = 0; presses < 40; presses += 1) {
-      await page.keyboard.press("Tab");
+      await page.keyboard.press(key);
       expect(await focusIsVisible(page), `${path}, stop ${presses}`).toBe(true);
     }
   }
