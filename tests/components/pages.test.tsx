@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { DashboardNavigationProvider } from "@/components/navigation/dashboard-navigation";
+import type { ReactNode } from "react";
+import { HistoryPreferencesProvider } from "@/features/energy-usage/components/history/history-preferences";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import userEvent from "@testing-library/user-event";
 import { AccountDetails } from "@/features/accounts/components/account-details";
 import { loadAccount } from "@/features/accounts/load-account";
 import { UsageHistory } from "@/features/energy-usage/components/history/usage-history";
@@ -12,7 +15,15 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
 }));
 
-const wrapper = { wrapper: DashboardNavigationProvider };
+function Providers({ children }: { children: ReactNode }) {
+  return (
+    <DashboardNavigationProvider>
+      <HistoryPreferencesProvider>{children}</HistoryPreferencesProvider>
+    </DashboardNavigationProvider>
+  );
+}
+
+const wrapper = { wrapper: Providers };
 
 afterEach(cleanup);
 
@@ -45,7 +56,7 @@ describe("UsageHistory", () => {
     expect(gap.queryByText(/kWh/)).toBeNull();
   });
 
-  it("lists every day, newest first, under named columns", async () => {
+  it("shows the newest page first, under named columns", async () => {
     render(
       <UsageHistory
         report={await residentialReport("2026-11-01", "2026-11-30")}
@@ -59,8 +70,79 @@ describe("UsageHistory", () => {
         .map((header) => header.textContent),
     ).toEqual(["Date", "Consumption", "Reading quality"]);
     const rows = within(table).getAllByRole("rowheader");
-    expect(rows).toHaveLength(30);
+    expect(rows).toHaveLength(15);
     expect(rows[0]?.textContent).toBe("30 Nov 2026");
+  });
+});
+
+describe("history exploration", () => {
+  const rows = () => screen.getAllByRole("rowheader");
+  const select = (name: string, value: string) =>
+    userEvent.selectOptions(screen.getByRole("combobox", { name }), value);
+  const press = (name: string) =>
+    userEvent.click(screen.getByRole("button", { name }));
+
+  async function renderNovember() {
+    return render(
+      <UsageHistory
+        report={await residentialReport("2026-11-01", "2026-11-30")}
+      />,
+      wrapper,
+    );
+  }
+
+  it("pages through every match and disables the ends", async () => {
+    await renderNovember();
+    const previous = screen.getByRole("button", { name: "Previous page" });
+    const next = screen.getByRole("button", { name: "Next page" });
+    expect(previous).toHaveProperty("disabled", true);
+    expect(screen.getByText("1–15 of 30")).toBeDefined();
+
+    await userEvent.click(next);
+    expect(rows()[0]?.textContent).toBe("15 Nov 2026");
+    expect(screen.getByText("16–30 of 30")).toBeDefined();
+    expect(next).toHaveProperty("disabled", true);
+  });
+
+  it("returns to the first page when the filter changes", async () => {
+    await renderNovember();
+    await press("Next page");
+    await select("Reading quality", "estimated");
+
+    expect(screen.getByText("2 readings match")).toBeDefined();
+    expect(rows().map((row) => row.textContent)).toEqual([
+      "13 Nov 2026",
+      "12 Nov 2026",
+    ]);
+    expect(screen.getByText("Page 1 of 1")).toBeDefined();
+  });
+
+  it("marks the sorted column and its direction", async () => {
+    await renderNovember();
+    const header = () =>
+      screen.getByRole("columnheader", { name: "Consumption" });
+    expect(header().getAttribute("aria-sort")).toBeNull();
+
+    await press("Consumption");
+    expect(header().getAttribute("aria-sort")).toBe("descending");
+    expect(rows()[0]?.textContent).toBe("21 Nov 2026");
+
+    await press("Consumption");
+    expect(header().getAttribute("aria-sort")).toBe("ascending");
+  });
+
+  it("says so when the filter matches nothing", async () => {
+    render(
+      <UsageHistory
+        report={await residentialReport("2026-07-08", "2026-07-10")}
+      />,
+      wrapper,
+    );
+    await select("Reading quality", "missing");
+
+    expect(screen.getByText("0 readings match")).toBeDefined();
+    expect(screen.getByText(/No days in this period/)).toBeDefined();
+    expect(screen.queryByRole("table")).toBeNull();
   });
 });
 

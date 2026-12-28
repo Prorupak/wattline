@@ -8,9 +8,9 @@ import {
   formatDays,
   formatKwh,
 } from "../../presentation/format";
-import { newestFirst } from "../../presentation/view-model";
+import { labelDays } from "../../presentation/view-model";
 import { EmptyNotice, PartialNotice } from "../usage-states";
-import { ReadingsTable } from "./readings-table";
+import { HistoryExplorer } from "./history-explorer";
 
 export function UsageHistory({
   report,
@@ -42,9 +42,10 @@ export function UsageHistory({
                 measured, {estimatedDays} estimated, {missingDays} without a
                 reading. Total {formatKwh(usage.totalWh)}.
               </p>
-              <ReadingsTable
-                days={newestFirst(days)}
-                caption={`Daily readings from ${formatDateRange(range)}, newest first`}
+              <HistoryExplorer
+                days={labelDays(days)}
+                scope={`${account.id}:${range.from}:${range.to}`}
+                period={formatDateRange(range)}
               />
             </Panel>
           </div>

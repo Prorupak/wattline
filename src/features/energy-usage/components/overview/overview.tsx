@@ -5,8 +5,13 @@ import Link from "next/link";
 import { PageHeader } from "@/components/layout/page-header";
 import { Panel } from "@/components/ui/panel";
 import type { UsageReport } from "../../services/energy-usage-service";
-import { formatDate, formatDateRange } from "../../presentation/format";
 import {
+  formatDate,
+  formatDateRange,
+  formatWeekday,
+} from "../../presentation/format";
+import {
+  labelDays,
   lastReadingDate,
   newestFirst,
   SERIES_TITLES,
@@ -92,9 +97,11 @@ export function Overview({
                 }
               >
                 <ReadingsTable
-                  days={newestFirst(days, RECENT_DAYS)}
+                  days={labelDays(
+                    newestFirst(days, RECENT_DAYS),
+                    formatWeekday,
+                  )}
                   caption="Readings for the last days of the period"
-                  dateStyle="short"
                 />
               </Panel>
               <DataQuality summary={summary} days={days} />

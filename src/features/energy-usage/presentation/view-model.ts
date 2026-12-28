@@ -153,6 +153,16 @@ export function newestFirst(days: Timeline, limit = days.length): UsageDay[] {
   return days.slice(-limit).reverse();
 }
 
+/** A day with its date already written out, ready for a table. */
+export type LabelledDay = UsageDay & { label: string };
+
+export function labelDays(
+  days: readonly UsageDay[],
+  format: (date: IsoDate) => string = formatDate,
+): LabelledDay[] {
+  return days.map((day) => ({ ...day, label: format(day.date) }));
+}
+
 const RULE = `Both periods need readings on at least ${MIN_COVERAGE_PERCENT}% of days.`;
 
 const UNAVAILABLE_REASONS = {
