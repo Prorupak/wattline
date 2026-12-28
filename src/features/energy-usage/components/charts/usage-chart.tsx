@@ -80,8 +80,9 @@ export function UsageChart({
   return (
     <div
       // The first frame is drawn before the container is measured, at a width
-      // that can be wider than a phone.
-      className="h-60 sm:h-72 [&_.recharts-surface]:max-w-full [&_.recharts-wrapper]:max-w-full"
+      // that can be wider than a phone. The cap is wider than any measured
+      // chart. A percentage would not do: Recharts wraps it in an empty box.
+      className="h-60 sm:h-72 [&_.recharts-wrapper]:max-w-[calc(100vw-4rem)]"
       role="group"
       aria-label={label}
       aria-describedby={helpId}
