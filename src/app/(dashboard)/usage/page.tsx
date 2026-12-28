@@ -7,6 +7,7 @@ import type { DateRange } from "@/lib/dates/date-range";
 import { UsageHistory } from "@/features/energy-usage/components/history/usage-history";
 import { UsageHistorySkeleton } from "@/features/energy-usage/components/history/usage-history-skeleton";
 import { UnavailableNotice } from "@/features/energy-usage/components/usage-states";
+import { formatDateRange } from "@/features/energy-usage/presentation/format";
 import { loadUsage } from "@/features/energy-usage/presentation/load-usage";
 import { energyUsageService } from "@/server/composition";
 
@@ -24,7 +25,11 @@ async function Content({
   );
   const filter = (range: DateRange | null) =>
     coverage === undefined ? null : (
-      <DateRangeFilter coverage={coverage} range={range} />
+      <DateRangeFilter
+        coverage={coverage}
+        range={range}
+        rangeLabel={range === null ? null : formatDateRange(range)}
+      />
     );
 
   switch (state.status) {

@@ -67,7 +67,48 @@ describe("chart points", () => {
     const week = toChartPoints(report.series).find(
       (point) => point.key === "2026-06-15",
     );
-    expect(week).toMatchObject({ estimated: false, note: "2 estimated" });
+    expect(week?.estimated).toBe(false);
+    expect(week?.details).toContain("2 estimated");
+  });
+
+  it("says what each single day is", async () => {
+    const report = await residentialReport("2026-11-10", "2026-11-13");
+    expect(toChartPoints(report.series).map((point) => point.details)).toEqual([
+      ["Measured"],
+      ["No reading"],
+      ["Estimated"],
+      ["Estimated"],
+    ]);
+  });
+
+  it("separates a week cut by the range from a week with lost readings", async () => {
+    // 1 March 2026 is a Sunday. The meter outage runs from 9 to 18 March.
+    const report = await residentialReport("2026-03-01", "2026-04-30");
+    const points = toChartPoints(report.series);
+
+    expect(points[0]).toMatchObject({
+      shortened: true,
+      details: ["Readings on 1 of 1 day", "Part week: 1 of 7 days"],
+    });
+    expect(points.find((point) => point.key === "2026-03-16")).toMatchObject({
+      shortened: false,
+      details: ["Readings on 4 of 7 days", "3 missing"],
+    });
+    expect(points.find((point) => point.key === "2026-03-09")).toMatchObject({
+      kwh: null,
+      value: "No reading",
+      details: ["Readings on 0 of 7 days", "7 missing"],
+    });
+  });
+
+  it("marks both cut months of a long range", async () => {
+    const report = await residentialReport("2025-12-15", "2026-05-20");
+    const points = toChartPoints(report.series);
+
+    expect(points[0]?.details).toContain("Part month: 17 of 31 days");
+    expect(points.at(-1)?.details).toContain("Part month: 20 of 31 days");
+    expect(points.filter((point) => point.shortened)).toHaveLength(2);
+    expect(points[0]?.tick).toMatch(/\*$/);
   });
 
   it("reports the last day that has a reading", async () => {

@@ -21,10 +21,16 @@ const SEGMENT =
 export function DateRangeFilter({
   coverage,
   range,
+  rangeLabel,
 }: {
   coverage: DateRange;
   /** The range on screen, or null when the address does not give a usable one. */
   range: DateRange | null;
+  /**
+   * The same range in words, written on the server. Formatting it again here
+   * would fail hydration wherever Node and the browser word dates differently.
+   */
+  rangeLabel: string | null;
 }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -88,7 +94,7 @@ export function DateRangeFilter({
       </div>
       {isCustom ? (
         <p className="text-body text-secondary-foreground">
-          {formatDateRange(selected)}
+          {incoming?.ok ? formatDateRange(incoming.value) : rangeLabel}
         </p>
       ) : null}
       {isOpen ? (

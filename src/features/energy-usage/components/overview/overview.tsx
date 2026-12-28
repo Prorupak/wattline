@@ -34,6 +34,8 @@ export function Overview({
   const { account, range, summary, series, days } = report;
   const lastReading = lastReadingDate(days);
   const { usage } = summary;
+  const points = toChartPoints(series);
+  const title = SERIES_TITLES[series.granularity];
 
   return (
     <>
@@ -57,16 +59,24 @@ export function Overview({
             {summary.missingDays > 0 ? <PartialNotice report={report} /> : null}
             <KeyFigures report={report} usage={usage} />
             <Panel
-              title={SERIES_TITLES[series.granularity]}
+              title={title}
               action={
-                <span className="text-caption text-muted-foreground">kWh</span>
+                <span className="text-caption text-muted-foreground">
+                  kWh, one bar per {series.granularity}
+                </span>
               }
             >
               <UsageChart
-                points={toChartPoints(series)}
-                label={`${SERIES_TITLES[series.granularity]} in kWh, ${formatDateRange(range)}. The usage history table lists every day.`}
+                points={points}
+                label={`${title} in kWh, ${formatDateRange(range)}. The usage history table lists every day.`}
               />
               <CoverageStrip groups={toCoverageGroups(series, days)} />
+              {points.some((point) => point.shortened) ? (
+                <p className="mt-3 text-caption text-muted-foreground">
+                  * Part {series.granularity}: the bar adds up only the days
+                  inside the selected range.
+                </p>
+              ) : null}
             </Panel>
             <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
               <Panel

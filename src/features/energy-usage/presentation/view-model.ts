@@ -1,4 +1,4 @@
-import type { Granularity } from "@/lib/dates/date-range";
+import { periodLength, type Granularity } from "@/lib/dates/date-range";
 import type { IsoDate } from "@/lib/dates/iso-date";
 import type { UsageComparison } from "../domain/calculations/comparison";
 import type { SeriesBucket, UsageSeries } from "../domain/calculations/series";
@@ -6,6 +6,7 @@ import type { Timeline, UsageDay } from "../domain/calculations/timeline";
 import { toKwh } from "../domain/schemas/energy";
 import {
   formatDateRange,
+  formatDays,
   formatDayTick,
   formatKwh,
   formatMonthTick,
@@ -36,45 +37,62 @@ export type ChartPoint = {
   value: string;
   /** Every reading behind the value is estimated. */
   estimated: boolean;
-  note: string | null;
+  /** The range cuts this calendar week or month short. Not missing data. */
+  shortened: boolean;
+  /** What stands behind the value, one line each. */
+  details: string[];
 };
 
-function bucketNote(bucket: SeriesBucket): string | null {
-  if (bucket.expectedDays === 1) {
-    return bucket.estimatedDays > 0 ? QUALITY_LABELS.estimated : null;
+function bucketDetails(
+  bucket: SeriesBucket,
+  granularity: Granularity,
+  fullDays: number,
+): string[] {
+  const { expectedDays, availableDays, estimatedDays, missingDays } = bucket;
+  if (granularity === "day") {
+    if (missingDays > 0) return [QUALITY_LABELS.missing];
+    return [QUALITY_LABELS[estimatedDays > 0 ? "estimated" : "measured"]];
   }
-  const notes = [
-    bucket.missingDays > 0
-      ? `${bucket.availableDays} of ${bucket.expectedDays} days have readings`
+  return [
+    `Readings on ${availableDays} of ${formatDays(expectedDays)}`,
+    estimatedDays > 0 ? `${estimatedDays} estimated` : null,
+    missingDays > 0 ? `${missingDays} missing` : null,
+    expectedDays < fullDays
+      ? `Part ${granularity}: ${expectedDays} of ${fullDays} days`
       : null,
-    bucket.estimatedDays > 0 ? `${bucket.estimatedDays} estimated` : null,
-  ].filter((note) => note !== null);
-  return notes.length > 0 ? notes.join(", ") : null;
+  ].filter((line) => line !== null);
 }
 
 export function toChartPoints({
   granularity,
   buckets,
 }: UsageSeries): ChartPoint[] {
-  return buckets.map((bucket) => ({
-    key: bucket.from,
-    tick:
+  return buckets.map((bucket) => {
+    const fullDays = periodLength(bucket.from, granularity);
+    const shortened = bucket.expectedDays < fullDays;
+    const tick =
       granularity === "month"
         ? formatMonthTick(bucket.from)
-        : formatDayTick(bucket.from),
-    title:
-      granularity === "day"
-        ? formatWeekday(bucket.from)
-        : formatDateRange(bucket),
-    kwh: bucket.totalWh === null ? null : toKwh(bucket.totalWh),
-    value:
-      bucket.totalWh === null
-        ? QUALITY_LABELS.missing
-        : formatKwh(bucket.totalWh),
-    estimated:
-      bucket.availableDays > 0 && bucket.estimatedDays === bucket.availableDays,
-    note: bucketNote(bucket),
-  }));
+        : formatDayTick(bucket.from);
+    return {
+      key: bucket.from,
+      tick: shortened ? `${tick}*` : tick,
+      title:
+        granularity === "day"
+          ? formatWeekday(bucket.from)
+          : formatDateRange(bucket),
+      kwh: bucket.totalWh === null ? null : toKwh(bucket.totalWh),
+      value:
+        bucket.totalWh === null
+          ? QUALITY_LABELS.missing
+          : formatKwh(bucket.totalWh),
+      estimated:
+        bucket.availableDays > 0 &&
+        bucket.estimatedDays === bucket.availableDays,
+      shortened,
+      details: bucketDetails(bucket, granularity, fullDays),
+    };
+  });
 }
 
 /** The timeline's days, grouped under the chart bar that sums them. */

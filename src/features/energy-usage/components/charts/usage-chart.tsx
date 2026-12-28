@@ -12,6 +12,7 @@ import {
   YAxis,
   type BarShapeProps,
 } from "recharts";
+import { useId } from "react";
 import type { ChartPoint } from "../../presentation/view-model";
 import { BAR_GAP_PERCENT, MAX_BAR_SIZE, PLOT_INSET } from "./plot-inset";
 
@@ -47,13 +48,19 @@ function PointTooltip({
   payload?: ReadonlyArray<{ payload?: unknown }>;
 }) {
   const point = payload?.[0]?.payload;
-  if (!active || !isChartPoint(point)) return null;
+  // The live region stays mounted, so that each new bar is announced.
   return (
-    <div className="rounded-control border border-border bg-card-elevated px-3 py-2">
-      <p className="text-caption text-muted-foreground">{point.title}</p>
-      <p className="text-body font-semibold tabular-nums">{point.value}</p>
-      {point.note === null ? null : (
-        <p className="text-caption text-secondary-foreground">{point.note}</p>
+    <div aria-live="polite">
+      {!active || !isChartPoint(point) ? null : (
+        <div className="rounded-control border border-border bg-card-elevated px-3 py-2">
+          <p className="text-caption text-muted-foreground">{point.title}</p>
+          <p className="text-body font-semibold tabular-nums">{point.value}</p>
+          {point.details.map((line) => (
+            <p key={line} className="text-caption text-secondary-foreground">
+              {line}
+            </p>
+          ))}
+        </div>
       )}
     </div>
   );
@@ -69,8 +76,17 @@ export function UsageChart({
   const ticks = new Map<string, string>(
     points.map((point) => [point.key, point.tick]),
   );
+  const helpId = useId();
   return (
-    <div className="h-60 sm:h-72" role="group" aria-label={label}>
+    <div
+      className="h-60 sm:h-72"
+      role="group"
+      aria-label={label}
+      aria-describedby={helpId}
+    >
+      <p id={helpId} className="sr-only">
+        With the chart focused, the left and right arrow keys read each bar.
+      </p>
       <ResponsiveContainer
         width="100%"
         height="100%"
@@ -113,6 +129,8 @@ export function UsageChart({
             axisLine={{ stroke: "var(--border)" }}
             tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
             minTickGap={24}
+            // The first and last bars are the ones a range can cut short.
+            interval="preserveStartEnd"
           />
           <YAxis
             width={PLOT_INSET.left}
@@ -122,6 +140,8 @@ export function UsageChart({
           />
           <Tooltip
             content={<PointTooltip />}
+            // A bar without data still has something to say.
+            filterNull={false}
             cursor={{ fill: "var(--hover)" }}
             isAnimationActive={false}
           />

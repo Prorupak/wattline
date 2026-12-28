@@ -8,6 +8,7 @@ import { dashboardHref, toQuery } from "@/features/accounts/dashboard-params";
 import { Overview } from "@/features/energy-usage/components/overview/overview";
 import { OverviewSkeleton } from "@/features/energy-usage/components/overview/overview-skeleton";
 import { UnavailableNotice } from "@/features/energy-usage/components/usage-states";
+import { formatDateRange } from "@/features/energy-usage/presentation/format";
 import { loadUsage } from "@/features/energy-usage/presentation/load-usage";
 import { energyUsageService } from "@/server/composition";
 
@@ -23,7 +24,11 @@ async function Content({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   );
   const filter = (range: DateRange | null) =>
     coverage === undefined ? null : (
-      <DateRangeFilter coverage={coverage} range={range} />
+      <DateRangeFilter
+        coverage={coverage}
+        range={range}
+        rangeLabel={range === null ? null : formatDateRange(range)}
+      />
     );
 
   switch (state.status) {
