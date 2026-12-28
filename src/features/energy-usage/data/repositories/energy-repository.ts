@@ -8,7 +8,6 @@ import type { EnergyReading } from "../../domain/schemas/energy-reading";
  */
 export interface EnergyRepository {
   getAccounts(): Promise<readonly Account[]>;
-  /** Null when no account has this id. */
   getAccount(accountId: AccountId): Promise<Account | null>;
   /**
    * Readings of this account only, with both ends of the range included, in

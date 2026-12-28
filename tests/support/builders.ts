@@ -29,7 +29,6 @@ export function testAccount({
 
 type DaySpec = number | { estimatedKwh: number } | "missing";
 
-/** Consecutive daily readings. A plain number is a measured kWh value. */
 export function readingsFrom(
   start: string,
   days: readonly DaySpec[],

@@ -14,7 +14,6 @@ export function toKwh(energy: WattHours): number {
   return energy / WATT_HOURS_PER_KWH;
 }
 
-/** Rounds to the nearest whole watt-hour. */
 export function fromKwh(kwh: number): WattHours {
   return wattHours(Math.round(kwh * WATT_HOURS_PER_KWH));
 }

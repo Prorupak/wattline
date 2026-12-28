@@ -1,5 +1,11 @@
 import { z } from "zod";
-import { dateRange, dateRangeSchema, type DateRange } from "./date-range";
+import { err, ok, type Result } from "@/lib/result";
+import {
+  containsRange,
+  dateRange,
+  dateRangeSchema,
+  type DateRange,
+} from "./date-range";
 import { addDays } from "./iso-date";
 
 export const rangeSelectionSchema = z.discriminatedUnion("kind", [
@@ -9,11 +15,13 @@ export const rangeSelectionSchema = z.discriminatedUnion("kind", [
 
 export type RangeSelection = z.infer<typeof rangeSelectionSchema>;
 
-/**
- * Presets count back from the end of the available data, never from the system
- * clock. The result can start before `coverage`. The caller must reject that.
- */
-export function resolveSelection(
+export type OutOfCoverage = {
+  kind: "out-of-coverage";
+  requested: DateRange;
+  coverage: DateRange;
+};
+
+function requestedRange(
   selection: RangeSelection,
   coverage: DateRange,
 ): DateRange {
@@ -23,4 +31,14 @@ export function resolveSelection(
     case "custom":
       return selection.range;
   }
+}
+
+export function resolveSelection(
+  selection: RangeSelection,
+  coverage: DateRange,
+): Result<DateRange, OutOfCoverage> {
+  const requested = requestedRange(selection, coverage);
+  return containsRange(coverage, requested)
+    ? ok(requested)
+    : err({ kind: "out-of-coverage", requested, coverage });
 }

@@ -28,7 +28,6 @@ function parseJson(text: string): unknown {
   }
 }
 
-/** Stands in for a remote provider: untrusted text in, domain models out. */
 export class JsonEnergyRepository implements EnergyRepository {
   constructor(private readonly loadText: () => Promise<string>) {}
 

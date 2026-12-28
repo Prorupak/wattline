@@ -17,7 +17,6 @@ export type ApiError = {
 export type ApiResponse<T> =
   { ok: true; data: T } | { ok: false; error: ApiError };
 
-/** Every response depends on the live provider, so nothing may store it. */
 const HEADERS = { "Cache-Control": "no-store" };
 
 function respond<T>(body: ApiResponse<T>, status: number): Response {

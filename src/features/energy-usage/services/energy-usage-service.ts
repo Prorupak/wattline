@@ -6,6 +6,7 @@ import {
 } from "@/lib/dates/date-range";
 import {
   resolveSelection,
+  type OutOfCoverage,
   type RangeSelection,
 } from "@/lib/dates/range-selection";
 import { err, ok, type Result } from "@/lib/result";
@@ -21,7 +22,6 @@ import {
 } from "../domain/calculations/summary";
 import { buildTimeline, type Timeline } from "../domain/calculations/timeline";
 
-/** `summary`, `series` and `days` all derive from the same timeline. */
 export type UsageReport = {
   account: Account;
   range: DateRange;
@@ -35,13 +35,6 @@ export type AccountNotFound = {
   accountId: AccountId;
 };
 
-export type OutOfCoverage = {
-  kind: "out-of-coverage";
-  requested: DateRange;
-  coverage: DateRange;
-};
-
-/** `cause` is for server logs only. Never send it to a client. */
 export type ProviderFailure = {
   kind: "provider-failure";
   cause: DataProviderError;
@@ -49,7 +42,6 @@ export type ProviderFailure = {
 
 export type UsageError = AccountNotFound | OutOfCoverage | ProviderFailure;
 
-/** Turns a provider failure into a result. Any other error is a bug and escapes. */
 async function catchProviderFailure<T, E>(
   operation: () => Promise<Result<T, E>>,
 ): Promise<Result<T, E | ProviderFailure>> {
@@ -87,14 +79,9 @@ export class EnergyUsageService {
       if (!found.ok) return found;
       const account = found.value;
 
-      const range = resolveSelection(selection, account.coverage);
-      if (!containsRange(account.coverage, range)) {
-        return err({
-          kind: "out-of-coverage",
-          requested: range,
-          coverage: account.coverage,
-        });
-      }
+      const resolved = resolveSelection(selection, account.coverage);
+      if (!resolved.ok) return resolved;
+      const range = resolved.value;
 
       const [timeline, previous] = await Promise.all([
         this.loadTimeline(accountId, range),

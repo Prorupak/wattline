@@ -34,7 +34,7 @@ export const accountSchema = z.object({
   timezone: z.enum(["Europe/London"]),
   currency: currencySchema,
   tariff: tariffSchema,
-  /** The days for which the provider holds a reading record. */
+  /** The outer bounds of the data. A day inside them may have no record. */
   coverage: dateRangeSchema,
 });
 

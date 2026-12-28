@@ -16,8 +16,7 @@ const readingFields = {
 };
 
 /**
- * Energy used on one calendar day, not a cumulative meter total. The strict
- * objects reject a missing reading that carries a consumption value.
+ * Energy used on one calendar day, not a cumulative meter total.
  */
 export const energyReadingSchema = z.discriminatedUnion("quality", [
   z.strictObject({

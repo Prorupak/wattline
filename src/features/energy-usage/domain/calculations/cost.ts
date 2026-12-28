@@ -7,11 +7,7 @@ const MICROS_PER_MINOR_UNIT = { GBP: 10_000 } satisfies Record<
   number
 >;
 
-/**
- * An estimate, not an invoice. Call it once with a period total: it rounds half
- * up to the minor unit, so a sum of daily costs would drift.
- */
-export function estimateCost(
+export function estimatePeriodCost(
   energy: WattHours,
   tariff: Tariff,
   currency: Currency,

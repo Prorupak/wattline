@@ -17,10 +17,8 @@ export type UsageProfile = {
   seed: number;
   weekdayKwh: number;
   weekendFactor: number;
-  /** January first. */
   monthFactors: PerMonth<number>;
-  /** 0.08 varies each day by up to 8% either way. */
-  dailyVariation: number;
+  maxDailyVariation: number;
 };
 
 export type UsageEvent = { range: DateRange; note: string } & (
@@ -43,7 +41,6 @@ function indexByDate(events: readonly UsageEvent[]): Map<IsoDate, UsageEvent> {
   return eventByDate;
 }
 
-/** Same inputs, same readings. One record per day of the account's coverage. */
 export function generateReadings(
   account: Account,
   profile: UsageProfile,
@@ -53,8 +50,7 @@ export function generateReadings(
   const eventByDate = indexByDate(events);
 
   return eachDay(account.coverage).map((date): EnergyReading => {
-    // Drawn on every day, so editing an event leaves the other days unchanged.
-    const variation = 1 + (random() * 2 - 1) * profile.dailyVariation;
+    const variation = 1 + (random() * 2 - 1) * profile.maxDailyVariation;
     const monthFactor = profile.monthFactors[monthOf(date) - 1] ?? 1;
     const typicalKwh =
       profile.weekdayKwh *

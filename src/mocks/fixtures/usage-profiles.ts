@@ -10,7 +10,7 @@ export const residentialProfile: UsageProfile = {
   monthFactors: [
     1.2, 1.15, 1.05, 0.95, 0.88, 0.85, 0.85, 0.86, 0.92, 1, 1.1, 1.18,
   ],
-  dailyVariation: 0.08,
+  maxDailyVariation: 0.08,
 };
 
 export const residentialEvents: readonly UsageEvent[] = [
@@ -77,7 +77,7 @@ export const commercialProfile: UsageProfile = {
   monthFactors: [
     1.1, 1.08, 1, 0.95, 0.96, 1.05, 1.12, 1.1, 1, 0.98, 1.04, 1.06,
   ],
-  dailyVariation: 0.06,
+  maxDailyVariation: 0.06,
 };
 
 const bankHoliday = (date: string): UsageEvent => ({

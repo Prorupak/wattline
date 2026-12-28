@@ -9,7 +9,6 @@ export const moneySchema = z.object({
   currency: currencySchema,
 });
 
-/** `amountMinor` is a whole number of minor units, which is pence for GBP. */
 export type Money = z.infer<typeof moneySchema>;
 
 const MINOR_UNITS_PER_MAJOR = { GBP: 100 } satisfies Record<Currency, number>;

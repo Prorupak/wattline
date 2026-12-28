@@ -1,12 +1,11 @@
+import type { OutOfCoverage } from "@/lib/dates/range-selection";
 import type { Result } from "@/lib/result";
 import type {
   AccountNotFound,
-  OutOfCoverage,
   UsageError,
   UsageReport,
 } from "./energy-usage-service";
 
-/** The states that a finished request can produce. */
 export type ResolvedUsageViewState =
   | { status: "success"; report: UsageReport }
   | { status: "partial"; report: UsageReport }
@@ -18,7 +17,6 @@ export type ResolvedUsageViewState =
     >)
   | { status: "provider-failure" };
 
-/** Adds the states that only an interactive client can be in. */
 export type UsageViewState =
   | ResolvedUsageViewState
   | { status: "loading" }

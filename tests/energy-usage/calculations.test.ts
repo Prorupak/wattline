@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { comparePeriods } from "@/features/energy-usage/domain/calculations/comparison";
-import { estimateCost } from "@/features/energy-usage/domain/calculations/cost";
+import { estimatePeriodCost } from "@/features/energy-usage/domain/calculations/cost";
 import {
   buildSeries,
   granularityFor,
@@ -114,7 +114,7 @@ describe("estimated cost", () => {
     [3_000, 86],
     [10_500, 299],
   ])("prices %i Wh at £0.285 per kWh as %i pence", (energy, amountMinor) => {
-    expect(estimateCost(wattHours(energy), tariff, "GBP")).toEqual({
+    expect(estimatePeriodCost(wattHours(energy), tariff, "GBP")).toEqual({
       amountMinor,
       currency: "GBP",
     });
@@ -221,7 +221,6 @@ describe("series", () => {
   });
 
   it("aggregates weeks and reports the days behind each total", () => {
-    // 2026-01-01 is a Thursday, so the first week has four days.
     const range = dateRange("2026-01-01", "2026-02-01");
     const timeline = buildTimeline(
       range,

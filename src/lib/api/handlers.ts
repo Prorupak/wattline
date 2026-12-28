@@ -39,7 +39,6 @@ function usageFailure(error: UsageError): Response {
   }
 }
 
-/** The client gets a generic message. The error goes to the server log. */
 async function guard(handle: () => Promise<Response>): Promise<Response> {
   try {
     return await handle();

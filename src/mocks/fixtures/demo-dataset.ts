@@ -14,7 +14,6 @@ export type EnergyDataset = readonly {
   readings: readonly EnergyReading[];
 }[];
 
-/** Fictional data. Every value comes from the profiles and events. */
 export function createDemoDataset(): EnergyDataset {
   return [
     {

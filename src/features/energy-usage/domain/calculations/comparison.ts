@@ -32,7 +32,6 @@ function hasEnoughData(timeline: Timeline, days: AvailableDay[]): boolean {
   return days.length * 100 >= timeline.length * MIN_COVERAGE_PERCENT;
 }
 
-/** `previous` is null when the account's data does not reach back that far. */
 export function comparePeriods(
   current: Timeline,
   previous: PreviousPeriod | null,

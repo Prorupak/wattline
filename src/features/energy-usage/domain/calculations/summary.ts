@@ -7,7 +7,7 @@ import {
   type PreviousPeriod,
   type UsageComparison,
 } from "./comparison";
-import { estimateCost } from "./cost";
+import { estimatePeriodCost } from "./cost";
 import {
   availableDays,
   countDaysByQuality,
@@ -35,7 +35,6 @@ export type UsageSummary = DayCounts & {
   comparison: UsageComparison;
 };
 
-/** The earliest date wins a tie. */
 function findPeakDay(days: readonly AvailableDay[]): AvailableDay | undefined {
   return days.reduce<AvailableDay | undefined>(
     (peak, day) =>
@@ -57,7 +56,7 @@ function summarizeUsage(
     totalWh,
     averageDailyWh: wattHours(Math.round(totalWh / days.length)),
     peak: { date: peak.date, consumptionWh: peak.consumptionWh },
-    estimatedCost: estimateCost(totalWh, tariff, currency),
+    estimatedCost: estimatePeriodCost(totalWh, tariff, currency),
   };
 }
 

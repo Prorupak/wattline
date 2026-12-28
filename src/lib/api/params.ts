@@ -15,7 +15,6 @@ const usageParamsSchema = z.object({
   range: dateRangeSchema,
 });
 
-/** The last path segment of an issue is always the parameter's public name. */
 function toParamIssues(error: z.ZodError): ParamIssue[] {
   return error.issues.map(({ path, message }) => ({
     parameter: String(path.at(-1)),

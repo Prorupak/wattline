@@ -17,24 +17,37 @@ describe("range selection", () => {
     "resolves the last %i days from the end of coverage",
     (days, from) => {
       expect(resolveSelection({ kind: "preset", days }, coverage)).toEqual({
-        from,
-        to: "2026-11-30",
+        ok: true,
+        value: { from, to: "2026-11-30" },
       });
     },
   );
 
   it("counts 365 days back across a leap day", () => {
     const leapYear = dateRange("2024-01-01", "2024-12-31");
-    expect(resolveSelection({ kind: "preset", days: 365 }, leapYear).from).toBe(
-      "2024-01-02",
-    );
+    expect(
+      resolveSelection({ kind: "preset", days: 365 }, leapYear),
+    ).toMatchObject({ ok: true, value: { from: "2024-01-02" } });
   });
 
   it("returns a custom range unchanged", () => {
     const range = dateRange("2026-02-01", "2026-02-10");
-    expect(resolveSelection({ kind: "custom", range }, coverage)).toEqual(
-      range,
-    );
+    expect(resolveSelection({ kind: "custom", range }, coverage)).toEqual({
+      ok: true,
+      value: range,
+    });
+  });
+
+  it("rejects a selection that reaches outside coverage", () => {
+    const short = dateRange("2026-11-01", "2026-11-30");
+    expect(resolveSelection({ kind: "preset", days: 90 }, short)).toEqual({
+      ok: false,
+      error: {
+        kind: "out-of-coverage",
+        requested: dateRange("2026-09-02", "2026-11-30"),
+        coverage: short,
+      },
+    });
   });
 
   it("rejects a preset length that is not offered", () => {

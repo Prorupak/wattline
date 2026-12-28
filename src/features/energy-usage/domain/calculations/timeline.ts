@@ -14,7 +14,6 @@ export type UsageDay = AvailableDay | { date: IsoDate; quality: "missing" };
 /** One entry for every day of a range, in date order. */
 export type Timeline = readonly UsageDay[];
 
-/** A day without a record is missing. Readings outside the range are ignored. */
 export function buildTimeline(
   range: DateRange,
   readings: readonly EnergyReading[],

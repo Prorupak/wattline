@@ -16,7 +16,7 @@ export const dateRangeSchema = z
   })
   .brand<"DateRange">();
 
-/** Both ends are included. The brand guarantees that `from <= to`. */
+/** Both ends are included. */
 export type DateRange = z.infer<typeof dateRangeSchema>;
 
 export function dateRange(from: string, to: string): DateRange {
@@ -41,7 +41,6 @@ export function containsRange(outer: DateRange, inner: DateRange): boolean {
   return outer.from <= inner.from && inner.to <= outer.to;
 }
 
-/** The range of equal length that ends the day before this one starts. */
 export function previousRange(range: DateRange): DateRange {
   return dateRange(
     addDays(range.from, -countDays(range)),
@@ -57,7 +56,6 @@ const LAST_DAY_OF_PERIOD = {
   month: lastDayOfMonth,
 } satisfies Record<Granularity, (date: IsoDate) => IsoDate>;
 
-/** Splits on calendar boundaries. The first and last parts are clipped. */
 export function splitRange(
   range: DateRange,
   granularity: Granularity,

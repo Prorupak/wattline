@@ -14,8 +14,7 @@ import {
 } from "@/mocks/fixtures/accounts";
 import { createDemoDataset } from "@/mocks/fixtures/demo-dataset";
 
-// Update this only when you change the demo data on purpose.
-const DATASET_SHA256 =
+const APPROVED_DATASET_SHA256 =
   "ff9525d7106984d2fda096cc86eca7d382e714c7fa86286d9b93d194862c8059";
 
 const dataset = createDemoDataset();
@@ -45,7 +44,7 @@ describe("demo dataset", () => {
     const hash = createHash("sha256")
       .update(JSON.stringify(dataset))
       .digest("hex");
-    expect(hash).toBe(DATASET_SHA256);
+    expect(hash).toBe(APPROVED_DATASET_SHA256);
   });
 
   it("covers the 365 documented days", () => {

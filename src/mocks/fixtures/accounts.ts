@@ -4,10 +4,8 @@ import {
 } from "@/features/accounts/domain/account";
 import { dateRange } from "@/lib/dates/date-range";
 
-/** Fixed, so the demo does not change with the system clock. */
 export const DEMO_COVERAGE = dateRange("2025-12-01", "2026-11-30");
 
-/** Fictional household. */
 export const residentialAccount: Account = accountSchema.parse({
   id: "acc-residential-01",
   reference: "WL-R-100201",
@@ -20,7 +18,6 @@ export const residentialAccount: Account = accountSchema.parse({
   coverage: DEMO_COVERAGE,
 });
 
-/** Fictional small office and workshop. */
 export const commercialAccount: Account = accountSchema.parse({
   id: "acc-commercial-01",
   reference: "WL-C-200301",

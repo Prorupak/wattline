@@ -44,7 +44,6 @@ export function isWeekend(date: IsoDate): boolean {
   return isWeekendDate(toUtc(date));
 }
 
-/** Month number from 1 to 12. */
 export function monthOf(date: IsoDate): number {
   return toUtc(date).getMonth() + 1;
 }
