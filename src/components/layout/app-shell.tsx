@@ -28,7 +28,7 @@ export function AppShell({
   children: ReactNode;
 }) {
   return (
-    <div className="lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
+    <div className="lg:grid lg:grid-cols-[18rem_minmax(0,1fr)]">
       <a
         href="#main"
         className="sr-only z-30 rounded-control bg-primary px-3 py-2 text-body text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
@@ -36,14 +36,16 @@ export function AppShell({
         Skip to content
       </a>
 
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-8 border-r border-border bg-card p-4 lg:flex">
-        <Link href="/" className="px-3 py-2">
-          <Logo />
-        </Link>
-        <Navigation variant="sidebar" />
-        <div className="mt-auto grid gap-4">
-          {sidebarAccounts}
-          <ThemeToggle />
+      <aside className="hidden border-r border-border bg-card lg:block">
+        <div className="sticky top-0 flex h-dvh flex-col gap-8 overflow-y-auto p-4">
+          <Link href="/" className="px-3 py-2">
+            <Logo />
+          </Link>
+          <Navigation variant="sidebar" />
+          <div className="mt-auto grid gap-4">
+            {sidebarAccounts}
+            <ThemeToggle />
+          </div>
         </div>
       </aside>
 

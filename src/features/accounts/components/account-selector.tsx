@@ -12,6 +12,7 @@ export type AccountOption = {
 };
 
 const TYPE_LABELS = { residential: "Home", commercial: "Business" } as const;
+const TYPES = ["residential", "commercial"] as const;
 
 export function AccountSelector({
   accounts,
@@ -51,20 +52,26 @@ export function AccountSelector({
             });
             startTransition(() => router.push(href));
           }}
-          className="h-11 w-full appearance-none truncate rounded-control border border-border bg-card pr-9 pl-3 text-body font-medium hover:bg-hover"
+          className="h-11 w-full appearance-none truncate rounded-control border border-border bg-card pr-8 pl-3 text-body font-medium hover:bg-hover"
         >
           {isKnown ? null : (
             <option value="" disabled>
               Choose an account
             </option>
           )}
-          {accounts.map((account) => (
-            <option key={account.id} value={account.id}>
-              {account.name}, {TYPE_LABELS[account.type]}
-            </option>
+          {TYPES.map((type) => (
+            <optgroup key={type} label={TYPE_LABELS[type]}>
+              {accounts
+                .filter((account) => account.type === type)
+                .map((account) => (
+                  <option key={account.id} value={account.id}>
+                    {account.name}
+                  </option>
+                ))}
+            </optgroup>
           ))}
         </select>
-        <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground">
+        <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-muted-foreground">
           {isPending ? (
             <CircleNotchIcon aria-hidden className="size-4 animate-spin" />
           ) : (

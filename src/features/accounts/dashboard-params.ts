@@ -60,3 +60,11 @@ export function dashboardHref(
   const query = next.toString();
   return query === "" ? pathname : `${pathname}?${query}`;
 }
+
+export function toQuery(params: SearchParams): URLSearchParams {
+  const query = new URLSearchParams();
+  for (const [name, value] of Object.entries(params)) {
+    if (typeof value === "string") query.set(name, value);
+  }
+  return query;
+}

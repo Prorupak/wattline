@@ -1,0 +1,85 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { Overview } from "@/features/energy-usage/components/overview/overview";
+import { OverviewSkeleton } from "@/features/energy-usage/components/overview/overview-skeleton";
+import { UnavailableNotice } from "@/features/energy-usage/components/usage-states";
+import { residentialReport } from "../support/reports";
+
+beforeAll(() => {
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+});
+afterEach(cleanup);
+
+async function renderOverview(from: string, to: string) {
+  render(
+    <Overview
+      report={await residentialReport(from, to)}
+      historyHref="/usage"
+    />,
+  );
+}
+
+describe("Overview", () => {
+  it("labels the cost as an estimate and says the total is partial", async () => {
+    await renderOverview("2026-11-01", "2026-11-30");
+
+    expect(screen.getByText("Estimated cost")).toBeDefined();
+    expect(screen.getByText(/not a bill/)).toBeDefined();
+    expect(screen.getByText("£95.48")).toBeDefined();
+    expect(screen.getByRole("status").textContent).toContain(
+      "cover 29 of 30 days",
+    );
+  });
+
+  it("lists the last seven days with their quality in words", async () => {
+    await renderOverview("2026-11-07", "2026-11-13");
+
+    const table = screen.getByRole("table");
+    expect(within(table).getAllByRole("row")).toHaveLength(8);
+    expect(within(table).getAllByText("Estimated")).toHaveLength(2);
+    expect(within(table).getByText("No reading")).toBeDefined();
+    expect(within(table).queryByText("0 kWh")).toBeNull();
+  });
+
+  it("shows no metrics at all for a period without readings", async () => {
+    await renderOverview("2026-03-10", "2026-03-16");
+
+    expect(screen.getByText("No readings for this period")).toBeDefined();
+    expect(screen.queryByText("Total consumption")).toBeNull();
+    expect(screen.queryByText("Estimated cost")).toBeNull();
+    expect(screen.getByText("0 of 7 days have a reading")).toBeDefined();
+  });
+
+  it("announces that data is loading", () => {
+    render(<OverviewSkeleton />);
+    expect(screen.getByRole("status").textContent).toBe("Loading usage data");
+  });
+});
+
+describe("UnavailableNotice", () => {
+  it("offers a retry only when one can be run", () => {
+    const { rerender } = render(
+      <UnavailableNotice state={{ status: "provider-failure" }} pathname="/" />,
+    );
+    expect(screen.queryByRole("button")).toBeNull();
+
+    const onRetry = vi.fn();
+    rerender(
+      <UnavailableNotice
+        state={{ status: "provider-failure" }}
+        pathname="/"
+        onRetry={onRetry}
+      />,
+    );
+    screen.getByRole("button", { name: "Try again" }).click();
+    expect(onRetry).toHaveBeenCalledOnce();
+  });
+});
