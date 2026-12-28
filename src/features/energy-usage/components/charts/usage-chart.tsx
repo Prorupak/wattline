@@ -13,7 +13,7 @@ import {
   type BarShapeProps,
 } from "recharts";
 import type { ChartPoint } from "../../presentation/view-model";
-import { PLOT_INSET } from "./plot-inset";
+import { BAR_GAP_PERCENT, MAX_BAR_SIZE, PLOT_INSET } from "./plot-inset";
 
 const HATCH_ID = "usage-estimated-hatch";
 
@@ -79,8 +79,8 @@ export function UsageChart({
         <BarChart
           data={points}
           margin={{ top: 8, right: PLOT_INSET.right, bottom: 0, left: 0 }}
-          barCategoryGap="18%"
-          title={label}
+          barCategoryGap={`${BAR_GAP_PERCENT}%`}
+          aria-label={label}
         >
           <defs>
             <pattern
@@ -129,7 +129,7 @@ export function UsageChart({
             dataKey="kwh"
             shape={UsageBar}
             minPointSize={(value) => (value === 0 ? 1 : 0)}
-            maxBarSize={48}
+            maxBarSize={MAX_BAR_SIZE}
             isAnimationActive={false}
           />
         </BarChart>

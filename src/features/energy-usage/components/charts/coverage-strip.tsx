@@ -1,11 +1,11 @@
 import type { Timeline } from "../../domain/calculations/timeline";
 import type { DayQuality } from "../../presentation/view-model";
-import { PLOT_INSET } from "./plot-inset";
+import { BAR_GAP_PERCENT, MAX_BAR_SIZE, PLOT_INSET } from "./plot-inset";
 
 const TICKS = {
-  measured: "bg-chart-1",
-  estimated: "hatch-estimated border border-chart-estimated",
-  missing: "border border-dashed border-chart-missing",
+  measured: "bg-chart-1 border-chart-1",
+  estimated: "hatch-estimated border-chart-estimated",
+  missing: "border-dashed border-chart-missing",
 } satisfies Record<DayQuality, string>;
 
 const LEGEND = [
@@ -32,13 +32,19 @@ export function CoverageStrip({
       >
         {groups.map((group) => (
           <div key={group.key} className="min-w-0 flex-1">
-            {/* Percentage margins mirror the chart's gap between bars. */}
-            <div className="mx-[9%] flex h-full">
+            {/* Side borders would give a day a minimum width and squeeze out others. */}
+            <div
+              className="mx-auto flex h-full"
+              style={{
+                width: `${100 - 2 * BAR_GAP_PERCENT}%`,
+                maxWidth: MAX_BAR_SIZE,
+              }}
+            >
               {group.days.map((day) => (
                 <span
                   key={day.date}
                   data-quality={day.quality}
-                  className={`min-w-0 flex-1 ${TICKS[day.quality]}`}
+                  className={`min-w-0 flex-1 ${group.days.length > 1 ? "border-y" : "border"} ${TICKS[day.quality]}`}
                 />
               ))}
             </div>
@@ -52,7 +58,10 @@ export function CoverageStrip({
       >
         {LEGEND.map(([quality, label]) => (
           <li key={quality} className="flex items-center gap-1.5">
-            <span aria-hidden="true" className={`size-3 ${TICKS[quality]}`} />
+            <span
+              aria-hidden="true"
+              className={`size-3 border ${TICKS[quality]}`}
+            />
             {label}
           </li>
         ))}

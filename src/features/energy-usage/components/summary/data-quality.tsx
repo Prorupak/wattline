@@ -2,8 +2,8 @@ import { Panel } from "@/components/ui/panel";
 import type { UsageSummary } from "../../domain/calculations/summary";
 
 /** Rounds down, so that a period with a gap never reads as 100%. */
-function formatCoverage(percent: number): string {
-  return `${Math.floor(percent * 10) / 10}%`;
+function formatCoverage(availableDays: number, expectedDays: number): string {
+  return `${Math.floor((availableDays * 1000) / expectedDays) / 10}%`;
 }
 
 export function DataQuality({ summary }: { summary: UsageSummary }) {
@@ -17,7 +17,7 @@ export function DataQuality({ summary }: { summary: UsageSummary }) {
   return (
     <Panel title="Data quality">
       <p className="text-figure font-semibold tabular-nums">
-        {formatCoverage(summary.coveragePercent)}
+        {formatCoverage(availableDays, expectedDays)}
       </p>
       <p className="mb-4 text-body text-muted-foreground">
         {availableDays} of {expectedDays} days have a reading
