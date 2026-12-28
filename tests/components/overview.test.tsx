@@ -56,6 +56,7 @@ describe("Overview", () => {
     expect(screen.queryByText("Total consumption")).toBeNull();
     expect(screen.queryByText("Estimated cost")).toBeNull();
     expect(screen.getByText("0 of 7 days have a reading")).toBeDefined();
+    expect(screen.queryByText(/Totals are partial/)).toBeNull();
   });
 
   it("announces that data is loading", () => {

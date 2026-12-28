@@ -116,6 +116,7 @@ export function UsageChart({
           />
           <YAxis
             width={PLOT_INSET.left}
+            niceTicks="snap125"
             tickLine={false}
             axisLine={false}
             tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}

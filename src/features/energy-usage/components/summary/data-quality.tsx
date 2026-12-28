@@ -34,11 +34,13 @@ export function DataQuality({ summary }: { summary: UsageSummary }) {
         ))}
       </dl>
       <p className="mt-2 text-caption text-muted-foreground">
-        {missingDays === 0 && estimatedDays === 0
-          ? "Every day in this period was measured."
-          : missingDays === 0
-            ? "Totals include estimated readings."
-            : "Totals are partial. Days without a reading are left out."}
+        {availableDays === 0
+          ? "There are no readings to total."
+          : missingDays === 0 && estimatedDays === 0
+            ? "Every day in this period was measured."
+            : missingDays === 0
+              ? "Totals include estimated readings."
+              : "Totals are partial. Days without a reading are left out."}
       </p>
     </Panel>
   );
