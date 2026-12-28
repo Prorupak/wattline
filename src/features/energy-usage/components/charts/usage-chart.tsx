@@ -79,7 +79,9 @@ export function UsageChart({
   const helpId = useId();
   return (
     <div
-      className="h-60 sm:h-72"
+      // The first frame is drawn before the container is measured, at a width
+      // that can be wider than a phone.
+      className="h-60 sm:h-72 [&_.recharts-surface]:max-w-full [&_.recharts-wrapper]:max-w-full"
       role="group"
       aria-label={label}
       aria-describedby={helpId}
