@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { PendingRegion } from "@/components/navigation/pending-region";
+import { DateRangeFilter } from "@/features/energy-usage/components/filters/date-range-filter";
+import type { DateRange } from "@/lib/dates/date-range";
 import { dashboardHref, toQuery } from "@/features/accounts/dashboard-params";
 import { Overview } from "@/features/energy-usage/components/overview/overview";
 import { OverviewSkeleton } from "@/features/energy-usage/components/overview/overview-skeleton";
@@ -14,7 +17,14 @@ async function Content({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const params = await searchParams;
   // Calendar arithmetic reads the clock internally, so this runs per request.
   await connection();
-  const { state, accountId } = await loadUsage(energyUsageService, params);
+  const { state, accountId, coverage } = await loadUsage(
+    energyUsageService,
+    params,
+  );
+  const filter = (range: DateRange | null) =>
+    coverage === undefined ? null : (
+      <DateRangeFilter coverage={coverage} range={range} />
+    );
 
   switch (state.status) {
     case "success":
@@ -23,6 +33,7 @@ async function Content({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
       return (
         <Overview
           report={state.report}
+          filter={filter(state.report.range)}
           historyHref={dashboardHref("/usage", toQuery(params))}
         />
       );
@@ -31,11 +42,16 @@ async function Content({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
     case "out-of-coverage":
     case "provider-failure":
       return (
-        <UnavailableNotice
-          state={state}
-          pathname="/"
-          {...(accountId === undefined ? {} : { accountId })}
-        />
+        <>
+          {filter(state.status === "out-of-coverage" ? state.requested : null)}
+          <PendingRegion>
+            <UnavailableNotice
+              state={state}
+              pathname="/"
+              {...(accountId === undefined ? {} : { accountId })}
+            />
+          </PendingRegion>
+        </>
       );
   }
 }

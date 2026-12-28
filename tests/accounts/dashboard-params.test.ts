@@ -42,6 +42,20 @@ describe("parseDashboardParams", () => {
   });
 });
 
+describe("range messages", () => {
+  it.each([
+    [{ from: "2026-03-01" }, /both a from and a to date/],
+    [{ from: "2026-02-30", to: "2026-03-01" }, /real calendar dates/],
+    [{ from: "2026-03-31", to: "2026-03-01" }, /must not be before/],
+  ])("explains what is wrong with %o", (params, message) => {
+    const result = parseDashboardParams(params);
+    expect(result).toEqual({
+      ok: false,
+      error: [expect.stringMatching(message)],
+    });
+  });
+});
+
 describe("dashboardHref", () => {
   const current = new URLSearchParams(
     "account=acc-residential-01&from=2026-03-01&to=2026-03-31&utm=x",
@@ -57,6 +71,12 @@ describe("dashboardHref", () => {
     expect(dashboardHref("/", current, { account: "acc-commercial-01" })).toBe(
       "/?account=acc-commercial-01&from=2026-03-01&to=2026-03-31",
     );
+  });
+
+  it("replaces the range and keeps the account", () => {
+    expect(
+      dashboardHref("/", current, { from: "2026-11-01", to: "2026-11-30" }),
+    ).toBe("/?account=acc-residential-01&from=2026-11-01&to=2026-11-30");
   });
 
   it("adds no query when there is no context", () => {

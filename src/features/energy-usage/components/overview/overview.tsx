@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+import { PendingRegion } from "@/components/navigation/pending-region";
 import { ArrowRightIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { PageHeader } from "@/components/layout/page-header";
@@ -23,9 +25,11 @@ const RECENT_DAYS = 7;
 export function Overview({
   report,
   historyHref,
+  filter,
 }: {
   report: UsageReport;
   historyHref: string;
+  filter?: ReactNode;
 }) {
   const { account, range, summary, series, days } = report;
   const lastReading = lastReadingDate(days);
@@ -40,50 +44,54 @@ export function Overview({
         )}
       </PageHeader>
 
-      {usage.kind === "no-data" ? (
-        <div className="grid gap-6">
-          <EmptyNotice report={report} pathname="/" />
-          <DataQuality summary={summary} />
-        </div>
-      ) : (
-        <div className="grid gap-8">
-          {summary.missingDays > 0 ? <PartialNotice report={report} /> : null}
-          <KeyFigures report={report} usage={usage} />
-          <Panel
-            title={SERIES_TITLES[series.granularity]}
-            action={
-              <span className="text-caption text-muted-foreground">kWh</span>
-            }
-          >
-            <UsageChart
-              points={toChartPoints(series)}
-              label={`${SERIES_TITLES[series.granularity]} in kWh, ${formatDateRange(range)}. The usage history table lists every day.`}
-            />
-            <CoverageStrip groups={toCoverageGroups(series, days)} />
-          </Panel>
-          <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-            <Panel
-              title="Recent days"
-              action={
-                <Link
-                  href={historyHref}
-                  className="inline-flex items-center gap-1 py-1 text-body font-medium text-primary hover:underline"
-                >
-                  All usage history
-                  <ArrowRightIcon aria-hidden className="size-4" />
-                </Link>
-              }
-            >
-              <ReadingsTable
-                days={newestFirst(days, RECENT_DAYS)}
-                caption="Readings for the last days of the period"
-                dateStyle="short"
-              />
-            </Panel>
+      {filter}
+
+      <PendingRegion>
+        {usage.kind === "no-data" ? (
+          <div className="grid gap-6">
+            <EmptyNotice report={report} pathname="/" />
             <DataQuality summary={summary} />
           </div>
-        </div>
-      )}
+        ) : (
+          <div className="grid gap-8">
+            {summary.missingDays > 0 ? <PartialNotice report={report} /> : null}
+            <KeyFigures report={report} usage={usage} />
+            <Panel
+              title={SERIES_TITLES[series.granularity]}
+              action={
+                <span className="text-caption text-muted-foreground">kWh</span>
+              }
+            >
+              <UsageChart
+                points={toChartPoints(series)}
+                label={`${SERIES_TITLES[series.granularity]} in kWh, ${formatDateRange(range)}. The usage history table lists every day.`}
+              />
+              <CoverageStrip groups={toCoverageGroups(series, days)} />
+            </Panel>
+            <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+              <Panel
+                title="Recent days"
+                action={
+                  <Link
+                    href={historyHref}
+                    className="inline-flex items-center gap-1 py-1 text-body font-medium text-primary hover:underline"
+                  >
+                    All usage history
+                    <ArrowRightIcon aria-hidden className="size-4" />
+                  </Link>
+                }
+              >
+                <ReadingsTable
+                  days={newestFirst(days, RECENT_DAYS)}
+                  caption="Readings for the last days of the period"
+                  dateStyle="short"
+                />
+              </Panel>
+              <DataQuality summary={summary} />
+            </div>
+          </div>
+        )}
+      </PendingRegion>
     </>
   );
 }

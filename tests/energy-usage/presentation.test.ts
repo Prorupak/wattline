@@ -109,10 +109,21 @@ describe("loadUsage", () => {
       "acc-residential-01",
     ],
     [{ account: "acc-nobody" }, "not-found", "acc-nobody"],
-    [{ from: "yesterday" }, "validation-failure", undefined],
+    [{ from: "yesterday" }, "validation-failure", "acc-residential-01"],
+    [{ account: "NOPE" }, "validation-failure", undefined],
   ])("maps %o to %s", async (params, status, accountId) => {
     const loaded = await loadUsage(service, params);
     expect(loaded.state.status).toBe(status);
     expect(loaded.accountId).toBe(accountId);
+  });
+
+  it.each([
+    [{}],
+    [{ from: "2026-12-01", to: "2026-12-02" }],
+    [{ from: "2026-03-31", to: "2026-03-01" }],
+  ])("offers the account's coverage to the filter for %o", async (params) => {
+    expect((await loadUsage(service, params)).coverage).toEqual(
+      dateRange("2025-12-01", "2026-11-30"),
+    );
   });
 });

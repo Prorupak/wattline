@@ -1,11 +1,18 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { DashboardNavigationProvider } from "@/components/navigation/dashboard-navigation";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { AccountDetails } from "@/features/accounts/components/account-details";
 import { loadAccount } from "@/features/accounts/load-account";
 import { UsageHistory } from "@/features/energy-usage/components/history/usage-history";
 import { commercialAccount } from "@/mocks/fixtures/accounts";
 import { residentialReport, service } from "../support/reports";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+}));
+
+const wrapper = { wrapper: DashboardNavigationProvider };
 
 afterEach(cleanup);
 
@@ -21,6 +28,7 @@ describe("UsageHistory", () => {
       <UsageHistory
         report={await residentialReport("2026-07-08", "2026-07-10")}
       />,
+      wrapper,
     );
     expect(rowFor("9 Jul 2026").getByText("0 kWh")).toBeDefined();
     cleanup();
@@ -29,6 +37,7 @@ describe("UsageHistory", () => {
       <UsageHistory
         report={await residentialReport("2026-11-10", "2026-11-12")}
       />,
+      wrapper,
     );
     const gap = rowFor("11 Nov 2026");
     expect(gap.getByText("No reading")).toBeDefined();
@@ -41,6 +50,7 @@ describe("UsageHistory", () => {
       <UsageHistory
         report={await residentialReport("2026-11-01", "2026-11-30")}
       />,
+      wrapper,
     );
     const table = screen.getByRole("table");
     expect(

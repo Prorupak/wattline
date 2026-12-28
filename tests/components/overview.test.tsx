@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from "@testing-library/react";
+import { DashboardNavigationProvider } from "@/components/navigation/dashboard-navigation";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { DataQuality } from "@/features/energy-usage/components/summary/data-quality";
 import { Overview } from "@/features/energy-usage/components/overview/overview";
@@ -17,6 +18,12 @@ beforeAll(() => {
     },
   );
 });
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+}));
+
+const wrapper = { wrapper: DashboardNavigationProvider };
+
 afterEach(cleanup);
 
 async function renderOverview(from: string, to: string) {
@@ -25,6 +32,7 @@ async function renderOverview(from: string, to: string) {
       report={await residentialReport(from, to)}
       historyHref="/usage"
     />,
+    wrapper,
   );
 }
 

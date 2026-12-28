@@ -1,8 +1,9 @@
 "use client";
 
 import { CaretUpDownIcon, CircleNotchIcon } from "@phosphor-icons/react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useId, useOptimistic, useTransition } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useId } from "react";
+import { useDashboardNavigation } from "@/components/navigation/dashboard-navigation";
 import { dashboardHref } from "../dashboard-params";
 
 export type AccountOption = {
@@ -22,13 +23,11 @@ export function AccountSelector({
   showLabel?: boolean;
 }) {
   const id = useId();
-  const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [isPending, startTransition] = useTransition();
-  const [requested, setRequested] = useOptimistic(
-    searchParams.get("account") ?? accounts[0]?.id ?? "",
-  );
+  const { pending, navigate } = useDashboardNavigation();
+  const current = new URLSearchParams(pending?.query ?? searchParams);
+  const requested = current.get("account") ?? accounts[0]?.id ?? "";
   const isKnown = accounts.some((account) => account.id === requested);
 
   return (
@@ -47,16 +46,14 @@ export function AccountSelector({
         <select
           id={id}
           value={isKnown ? requested : ""}
-          aria-busy={isPending}
+          aria-busy={pending !== null}
           onChange={(event) => {
-            const href = dashboardHref(pathname, searchParams, {
-              account: event.target.value,
-            });
             const account = event.target.value;
-            startTransition(() => {
-              setRequested(account);
-              router.push(href);
-            });
+            const name = accounts.find(({ id }) => id === account)?.name;
+            navigate(
+              dashboardHref(pathname, current, { account }),
+              name ?? account,
+            );
           }}
           className="h-11 w-full appearance-none truncate rounded-control border border-border bg-card pr-8 pl-3 text-body font-medium hover:bg-hover"
         >
@@ -78,10 +75,10 @@ export function AccountSelector({
           ))}
         </select>
         <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-muted-foreground">
-          {isPending ? (
-            <CircleNotchIcon aria-hidden className="size-4 animate-spin" />
-          ) : (
+          {pending === null ? (
             <CaretUpDownIcon aria-hidden className="size-4" />
+          ) : (
+            <CircleNotchIcon aria-hidden className="size-4 animate-spin" />
           )}
         </span>
       </div>
