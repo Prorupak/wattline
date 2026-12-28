@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { ContextLink } from "@/components/navigation/context-link";
+import { RetryButton } from "@/components/navigation/retry-button";
 import { StateNotice } from "@/components/feedback/state-notice";
 import { buttonClass } from "@/components/ui/button";
 import type { AccountId } from "@/features/accounts/domain/account";
@@ -17,25 +18,24 @@ function latestHref(pathname: string, accountId?: AccountId): string {
     : `${pathname}?account=${accountId}`;
 }
 
-/**
- * Every state that has no report to show. `onRetry` is offered only where an
- * operation can really be run again.
- */
+/** Every state that has no report to show. */
 export function UnavailableNotice({
   state,
   pathname,
   accountId,
-  onRetry,
 }: {
   state: UnavailableState;
   pathname: string;
   accountId?: AccountId;
-  onRetry?: () => void;
 }) {
   const back = (label: string, href: string) => (
-    <Link href={href} className={buttonClass}>
+    <ContextLink
+      href={href}
+      label={label.replace("Show ", "")}
+      className={buttonClass}
+    >
       {label}
-    </Link>
+    </ContextLink>
   );
 
   switch (state.status) {
@@ -48,7 +48,7 @@ export function UnavailableNotice({
             pathname === "/account"
               ? "Show the default account"
               : "Show the latest 30 days",
-            pathname,
+            latestHref(pathname, accountId),
           )}
         >
           {state.messages.join(" ")}
@@ -74,7 +74,9 @@ export function UnavailableNotice({
             latestHref(pathname, accountId),
           )}
         >
-          Readings are available from {formatDateRange(state.coverage)}.
+          You asked for {formatDateRange(state.requested)}. Readings are
+          available from {formatDateRange(state.coverage)}. Choose dates inside
+          that period.
         </StateNotice>
       );
     case "provider-failure":
@@ -82,13 +84,7 @@ export function UnavailableNotice({
         <StateNotice
           tone="error"
           title="Usage data did not load"
-          action={
-            onRetry === undefined ? undefined : (
-              <button type="button" onClick={onRetry} className={buttonClass}>
-                Try again
-              </button>
-            )
-          }
+          action={<RetryButton />}
         >
           The energy data provider is unavailable. Try again in a few minutes.
         </StateNotice>
@@ -108,12 +104,13 @@ export function EmptyNotice({
       tone="empty"
       title="No readings for this period"
       action={
-        <Link
+        <ContextLink
           href={latestHref(pathname, report.account.id)}
+          label="the latest 30 days"
           className={buttonClass}
         >
           Show the latest 30 days
-        </Link>
+        </ContextLink>
       }
     >
       The meter sent no readings from {formatDateRange(report.range)}, so there

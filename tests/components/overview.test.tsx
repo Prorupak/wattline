@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { DashboardNavigationProvider } from "@/components/navigation/dashboard-navigation";
+import userEvent from "@testing-library/user-event";
+import { dateRange } from "@/lib/dates/date-range";
+import { commercialAccount } from "@/mocks/fixtures/accounts";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { DataQuality } from "@/features/energy-usage/components/summary/data-quality";
 import { Overview } from "@/features/energy-usage/components/overview/overview";
@@ -18,8 +21,9 @@ beforeAll(() => {
     },
   );
 });
+const refresh = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), refresh }),
 }));
 
 const wrapper = { wrapper: DashboardNavigationProvider };
@@ -102,25 +106,38 @@ describe("UnavailableNotice", () => {
         state={{ status: "validation-failure", messages: ["Bad."] }}
         pathname={pathname}
       />,
+      wrapper,
     );
     expect(screen.getByRole("link", { name: label })).toBeDefined();
   });
 
-  it("offers a retry only when one can be run", () => {
-    const { rerender } = render(
+  it("asks the server again when a provider failure is retried", async () => {
+    render(
       <UnavailableNotice state={{ status: "provider-failure" }} pathname="/" />,
+      wrapper,
     );
-    expect(screen.queryByRole("button")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(refresh).toHaveBeenCalledOnce();
+  });
 
-    const onRetry = vi.fn();
-    rerender(
+  it("names the refused range and keeps the account on the way back", () => {
+    render(
       <UnavailableNotice
-        state={{ status: "provider-failure" }}
-        pathname="/"
-        onRetry={onRetry}
+        state={{
+          status: "out-of-coverage",
+          requested: dateRange("2027-01-01", "2027-01-02"),
+          coverage: dateRange("2025-12-01", "2026-11-30"),
+        }}
+        pathname="/usage"
+        accountId={commercialAccount.id}
       />,
+      wrapper,
     );
-    screen.getByRole("button", { name: "Try again" }).click();
-    expect(onRetry).toHaveBeenCalledOnce();
+    expect(screen.getByText(/You asked for 1\s?–\s?2 Jan 2027/)).toBeDefined();
+    expect(
+      screen
+        .getByRole("link", { name: "Show the latest 30 days" })
+        .getAttribute("href"),
+    ).toBe("/usage?account=acc-commercial-01");
   });
 });

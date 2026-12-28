@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
-import { Suspense } from "react";
-import { PendingRegion } from "@/components/navigation/pending-region";
-import { DateRangeFilter } from "@/features/energy-usage/components/filters/date-range-filter";
+import { Suspense, type ReactNode } from "react";
+import { AnalyticsFrame } from "@/features/energy-usage/components/analytics-frame";
 import type { DateRange } from "@/lib/dates/date-range";
 import { UsageHistory } from "@/features/energy-usage/components/history/usage-history";
 import { UsageHistorySkeleton } from "@/features/energy-usage/components/history/usage-history-skeleton";
 import { UnavailableNotice } from "@/features/energy-usage/components/usage-states";
-import { formatDateRange } from "@/features/energy-usage/presentation/format";
 import { loadUsage } from "@/features/energy-usage/presentation/load-usage";
+import type { UsageReport } from "@/features/energy-usage/services/energy-usage-service";
 import { energyUsageService } from "@/server/composition";
 
 export const metadata: Metadata = { title: "Usage history" };
@@ -23,40 +22,41 @@ async function Content({
     energyUsageService,
     params,
   );
-  const filter = (range: DateRange | null) =>
-    coverage === undefined ? null : (
-      <DateRangeFilter
-        coverage={coverage}
-        range={range}
-        rangeLabel={range === null ? null : formatDateRange(range)}
-      />
-    );
+  const frame = (
+    children: ReactNode,
+    range: DateRange | null,
+    report?: UsageReport,
+  ) => (
+    <AnalyticsFrame
+      title="Usage history"
+      report={report}
+      coverage={coverage}
+      range={range}
+    >
+      {children}
+    </AnalyticsFrame>
+  );
 
   switch (state.status) {
     case "success":
     case "partial":
     case "empty":
-      return (
-        <UsageHistory
-          report={state.report}
-          filter={filter(state.report.range)}
-        />
+      return frame(
+        <UsageHistory report={state.report} />,
+        state.report.range,
+        state.report,
       );
     case "validation-failure":
     case "not-found":
     case "out-of-coverage":
     case "provider-failure":
-      return (
-        <>
-          {filter(state.status === "out-of-coverage" ? state.requested : null)}
-          <PendingRegion>
-            <UnavailableNotice
-              state={state}
-              pathname="/usage"
-              {...(accountId === undefined ? {} : { accountId })}
-            />
-          </PendingRegion>
-        </>
+      return frame(
+        <UnavailableNotice
+          state={state}
+          pathname="/usage"
+          {...(accountId === undefined ? {} : { accountId })}
+        />,
+        state.status === "out-of-coverage" ? state.requested : null,
       );
   }
 }
