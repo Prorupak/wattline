@@ -39,7 +39,7 @@ export function KeyFigures({
 
   return (
     <section aria-label="Summary for this period">
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-[1.4fr_1.4fr_1fr_1fr] lg:gap-x-8">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-6 xl:grid-cols-[1.4fr_1.4fr_1fr_1fr] xl:gap-x-8">
         <div className="col-span-2 sm:col-span-1">
           <dt className="text-body text-muted-foreground">Total consumption</dt>
           <dd className="text-hero font-semibold tabular-nums">
@@ -59,7 +59,7 @@ export function KeyFigures({
             a bill
           </dd>
         </div>
-        <div className="border-t border-border pt-3 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
+        <div className="border-t border-border pt-3 xl:border-t-0 xl:border-l xl:pt-0 xl:pl-8">
           <dt className="text-body text-muted-foreground">Daily average</dt>
           <dd className="text-figure font-semibold tabular-nums">
             {formatKwh(usage.averageDailyWh)}
@@ -68,7 +68,7 @@ export function KeyFigures({
             Over days with readings
           </dd>
         </div>
-        <div className="border-t border-border pt-3 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
+        <div className="border-t border-border pt-3 xl:border-t-0 xl:border-l xl:pt-0 xl:pl-8">
           <dt className="text-body text-muted-foreground">Peak day</dt>
           <dd className="text-figure font-semibold tabular-nums">
             {formatKwh(usage.peak.consumptionWh)}
