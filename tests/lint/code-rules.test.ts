@@ -43,3 +43,20 @@ describe("type-safety lint rules", () => {
     ).toEqual([]);
   });
 });
+
+describe("domain import boundaries", () => {
+  const DOMAIN_FILE = "src/features/energy-usage/domain/calculations/cost.ts";
+
+  it.each(["react", "next/server", "recharts", "@/mocks/fixtures/accounts"])(
+    "keeps %s out of domain code",
+    async (specifier) => {
+      const code = `export * from "${specifier}";\n`;
+      expect(await violations(code, DOMAIN_FILE)).toContain(
+        "no-restricted-imports",
+      );
+      expect(await violations(code, EXISTING_FILE)).not.toContain(
+        "no-restricted-imports",
+      );
+    },
+  );
+});
