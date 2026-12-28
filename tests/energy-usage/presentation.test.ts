@@ -8,9 +8,12 @@ import {
 } from "@/features/energy-usage/presentation/format";
 import { loadUsage } from "@/features/energy-usage/presentation/load-usage";
 import {
+  comparisonDirection,
   describeComparison,
+  qualitySpans,
   lastReadingDate,
   toChartPoints,
+  toCoverageGroups,
 } from "@/features/energy-usage/presentation/view-model";
 import { dateRange } from "@/lib/dates/date-range";
 import { isoDate } from "@/lib/dates/iso-date";
@@ -67,7 +70,48 @@ describe("chart points", () => {
     const week = toChartPoints(report.series).find(
       (point) => point.key === "2026-06-15",
     );
-    expect(week).toMatchObject({ estimated: false, note: "2 estimated" });
+    expect(week?.estimated).toBe(false);
+    expect(week?.details).toContain("2 estimated");
+  });
+
+  it("says what each single day is", async () => {
+    const report = await residentialReport("2026-11-10", "2026-11-13");
+    expect(toChartPoints(report.series).map((point) => point.details)).toEqual([
+      ["Measured"],
+      ["No reading"],
+      ["Estimated"],
+      ["Estimated"],
+    ]);
+  });
+
+  it("separates a week cut by the range from a week with lost readings", async () => {
+    // 1 March 2026 is a Sunday. The meter outage runs from 9 to 18 March.
+    const report = await residentialReport("2026-03-01", "2026-04-30");
+    const points = toChartPoints(report.series);
+
+    expect(points[0]).toMatchObject({
+      shortened: true,
+      details: ["Readings on 1 of 1 day", "Part week: 1 of 7 days"],
+    });
+    expect(points.find((point) => point.key === "2026-03-16")).toMatchObject({
+      shortened: false,
+      details: ["Readings on 4 of 7 days", "3 missing"],
+    });
+    expect(points.find((point) => point.key === "2026-03-09")).toMatchObject({
+      kwh: null,
+      value: "No reading",
+      details: ["Readings on 0 of 7 days", "7 missing"],
+    });
+  });
+
+  it("marks both cut months of a long range", async () => {
+    const report = await residentialReport("2025-12-15", "2026-05-20");
+    const points = toChartPoints(report.series);
+
+    expect(points[0]?.details).toContain("Part month: 17 of 31 days");
+    expect(points.at(-1)?.details).toContain("Part month: 20 of 31 days");
+    expect(points.filter((point) => point.shortened)).toHaveLength(2);
+    expect(points[0]?.tick).toMatch(/\*$/);
   });
 
   it("reports the last day that has a reading", async () => {
@@ -98,6 +142,61 @@ describe("describeComparison", () => {
   });
 });
 
+describe("comparison wording", () => {
+  it.each([
+    ["insufficient-current-data"],
+    ["insufficient-previous-data"],
+  ] as const)("states the coverage rule for %s", (reason) => {
+    expect(describeComparison({ kind: "unavailable", reason })).toMatch(
+      /at least 90% of days/,
+    );
+  });
+
+  it.each([
+    [12, "higher"],
+    [-12, "lower"],
+    [0.01, "unchanged"],
+  ] as const)("reads a change of %d%% as %s", (percentageChange, direction) => {
+    expect(
+      comparisonDirection({
+        kind: "comparable",
+        previousRange: dateRange("2026-10-02", "2026-10-31"),
+        previousTotalWh: wattHours(1000),
+        percentageChange,
+      }),
+    ).toBe(direction);
+  });
+});
+
+describe("coverage details", () => {
+  it("joins neighbouring days into spans", async () => {
+    // Lost days inside this range: 9 to 18 March.
+    const report = await residentialReport("2026-03-01", "2026-03-31");
+    const [first, ...rest] = qualitySpans(report.days, "missing");
+
+    expect(first).toMatch(/^9\s?–\s?18 Mar 2026$/);
+    expect(rest).toEqual([]);
+
+    const november = await residentialReport("2026-11-10", "2026-11-14");
+    expect(qualitySpans(november.days, "estimated")).toEqual([
+      expect.stringMatching(/^12\s?–\s?13 Nov 2026$/),
+    ]);
+  });
+
+  it("names every day of the strip", async () => {
+    const report = await residentialReport("2026-11-10", "2026-11-12");
+    const groups = toCoverageGroups(report.series, report.days);
+
+    expect(
+      groups.flatMap((group) => group.days.map((day) => day.label)),
+    ).toEqual([
+      "10 Nov 2026: Measured",
+      "11 Nov 2026: No reading",
+      "12 Nov 2026: Estimated",
+    ]);
+  });
+});
+
 describe("loadUsage", () => {
   it.each([
     [{}, "partial", "acc-residential-01"],
@@ -109,10 +208,21 @@ describe("loadUsage", () => {
       "acc-residential-01",
     ],
     [{ account: "acc-nobody" }, "not-found", "acc-nobody"],
-    [{ from: "yesterday" }, "validation-failure", undefined],
+    [{ from: "yesterday" }, "validation-failure", "acc-residential-01"],
+    [{ account: "NOPE" }, "validation-failure", undefined],
   ])("maps %o to %s", async (params, status, accountId) => {
     const loaded = await loadUsage(service, params);
     expect(loaded.state.status).toBe(status);
     expect(loaded.accountId).toBe(accountId);
+  });
+
+  it.each([
+    [{}],
+    [{ from: "2026-12-01", to: "2026-12-02" }],
+    [{ from: "2026-03-31", to: "2026-03-01" }],
+  ])("offers the account's coverage to the filter for %o", async (params) => {
+    expect((await loadUsage(service, params)).coverage).toEqual(
+      dateRange("2025-12-01", "2026-11-30"),
+    );
   });
 });

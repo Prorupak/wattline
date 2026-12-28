@@ -70,3 +70,15 @@ export function splitRange(
   }
   return parts;
 }
+
+/** How many days a whole calendar day, week or month has around this date. */
+export function periodLength(date: IsoDate, granularity: Granularity): number {
+  switch (granularity) {
+    case "day":
+      return 1;
+    case "week":
+      return 7;
+    case "month":
+      return Number(lastDayOfMonth(date).slice(-2));
+  }
+}

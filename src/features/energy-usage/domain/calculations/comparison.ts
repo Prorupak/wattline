@@ -26,7 +26,7 @@ export type UsageComparison =
 
 export type PreviousPeriod = { range: DateRange; timeline: Timeline };
 
-const MIN_COVERAGE_PERCENT = 90;
+export const MIN_COVERAGE_PERCENT = 90;
 
 function hasEnoughData(timeline: Timeline, days: AvailableDay[]): boolean {
   return days.length * 100 >= timeline.length * MIN_COVERAGE_PERCENT;

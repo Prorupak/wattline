@@ -1,8 +1,10 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { AppShell } from "@/components/layout/app-shell";
+import { DashboardNavigationProvider } from "@/components/navigation/dashboard-navigation";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AccountSelector } from "@/features/accounts/components/account-selector";
+import { HistoryPreferencesProvider } from "@/features/energy-usage/components/history/history-preferences";
 import { energyUsageService } from "@/server/composition";
 
 async function Accounts({ showLabel = false }: { showLabel?: boolean }) {
@@ -28,19 +30,23 @@ async function Accounts({ showLabel = false }: { showLabel?: boolean }) {
 export default function DashboardLayout({ children }: LayoutProps<"/">) {
   const fallback = <Skeleton className="h-11 w-full" />;
   return (
-    <AppShell
-      sidebarAccounts={
-        <Suspense fallback={fallback}>
-          <Accounts showLabel />
-        </Suspense>
-      }
-      topBarAccounts={
-        <Suspense fallback={fallback}>
-          <Accounts />
-        </Suspense>
-      }
-    >
-      {children}
-    </AppShell>
+    <DashboardNavigationProvider>
+      <HistoryPreferencesProvider>
+        <AppShell
+          sidebarAccounts={
+            <Suspense fallback={fallback}>
+              <Accounts showLabel />
+            </Suspense>
+          }
+          topBarAccounts={
+            <Suspense fallback={fallback}>
+              <Accounts />
+            </Suspense>
+          }
+        >
+          {children}
+        </AppShell>
+      </HistoryPreferencesProvider>
+    </DashboardNavigationProvider>
   );
 }

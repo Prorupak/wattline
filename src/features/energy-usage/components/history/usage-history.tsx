@@ -1,4 +1,3 @@
-import { PageHeader } from "@/components/layout/page-header";
 import { Panel } from "@/components/ui/panel";
 import type { UsageReport } from "../../services/energy-usage-service";
 import {
@@ -6,9 +5,10 @@ import {
   formatDays,
   formatKwh,
 } from "../../presentation/format";
-import { newestFirst } from "../../presentation/view-model";
+import { csvFileName } from "../../presentation/csv";
+import { labelDays } from "../../presentation/view-model";
 import { EmptyNotice, PartialNotice } from "../usage-states";
-import { ReadingsTable } from "./readings-table";
+import { HistoryExplorer } from "./history-explorer";
 
 export function UsageHistory({ report }: { report: UsageReport }) {
   const { account, range, summary, days } = report;
@@ -16,10 +16,6 @@ export function UsageHistory({ report }: { report: UsageReport }) {
 
   return (
     <>
-      <PageHeader title="Usage history" context={account.displayName}>
-        <p>{formatDateRange(range)}</p>
-      </PageHeader>
-
       {usage.kind === "no-data" ? (
         <EmptyNotice report={report} pathname="/usage" />
       ) : (
@@ -31,9 +27,11 @@ export function UsageHistory({ report }: { report: UsageReport }) {
               measured, {estimatedDays} estimated, {missingDays} without a
               reading. Total {formatKwh(usage.totalWh)}.
             </p>
-            <ReadingsTable
-              days={newestFirst(days)}
-              caption={`Daily readings from ${formatDateRange(range)}, newest first`}
+            <HistoryExplorer
+              days={labelDays(days)}
+              scope={`${account.id}:${range.from}:${range.to}`}
+              period={formatDateRange(range)}
+              fileName={csvFileName(account.reference, range)}
             />
           </Panel>
         </div>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { PendingRegion } from "@/components/navigation/pending-region";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { AccountDetails } from "@/features/accounts/components/account-details";
 import { AccountSkeleton } from "@/features/accounts/components/account-skeleton";
@@ -18,10 +19,14 @@ async function Content({
   await connection();
   const state = await loadAccount(energyUsageService, params);
 
-  return state.status === "success" ? (
-    <AccountDetails account={state.account} />
-  ) : (
-    <UnavailableNotice state={state} pathname="/account" />
+  return (
+    <PendingRegion>
+      {state.status === "success" ? (
+        <AccountDetails account={state.account} />
+      ) : (
+        <UnavailableNotice state={state} pathname="/account" />
+      )}
+    </PendingRegion>
   );
 }
 

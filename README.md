@@ -6,7 +6,7 @@ Every account and reading is fictional. The project has no link to any energy su
 
 ## Status
 
-The data foundation and the dashboard are complete: overview, usage history, account information, light and dark themes and responsive layouts. Date pickers, chart comparison, sorting, pagination and CSV export are not built yet.
+The demo is interactive: date presets and a custom range picker, an explorable consumption chart, sortable and filterable history with CSV export, light and dark themes and responsive layouts.
 
 ## Pages
 
@@ -16,22 +16,50 @@ The data foundation and the dashboard are complete: overview, usage history, acc
 | `/usage`   | Every day of the period, with consumption and reading quality                          |
 | `/account` | Account, meter, tariff and data coverage                                               |
 
-The address holds the context, so a view can be shared or reloaded:
+The address holds the context, so a view can be shared, reloaded and reached with the back button:
 
-- `?account=acc-commercial-01` selects an account. Without it the first account is shown.
-- `?from=2026-03-01&to=2026-03-31` shows any covered range on `/` and `/usage`. Without it the pages show the latest 30 days of coverage. There is no date picker yet.
+| Address                                                           | Shows                                 |
+| ----------------------------------------------------------------- | ------------------------------------- |
+| `/`                                                               | First account, latest 30 days of data |
+| `/?account=acc-commercial-01`                                     | Another account                       |
+| `/?account=acc-residential-01&from=2026-11-01&to=2026-11-30`      | An exact range, both ends included    |
+| `/usage?account=acc-residential-01&from=2026-03-01&to=2026-03-31` | History for a month with gaps         |
 
 Good ranges to try on the home account: March 2026 (partial), 10 to 16 March 2026 (empty) and July 2026 (contains a recorded zero).
+
+## Using the pages
+
+**Date range.** The 7, 30, 90 and 365-day presets count back from the last day of the account's data, not from today. A preset writes its dates into the address, and the control works out which preset, if any, those dates match. The custom picker has a calendar and two date fields. It changes nothing until Apply, and it rejects a range that is incomplete, reversed or outside the data. A range is never shortened to fit. Switching accounts keeps the dates; if the new account does not cover them, the page says so.
+
+While a new selection loads, the old results stay in place, dimmed and inactive, with a message naming what is coming.
+
+**Chart.** Point at or tap a bar, or focus the chart and use the left and right arrow keys. Each bar gives its dates, total, the days with readings, and how many were estimated or missing. An asterisk marks a week or month that the range cuts short. Its total covers only the days inside the range and is not scaled up.
+
+**Data quality.** The strip under the chart has one mark per day. Point at or tap a mark for its date. From the keyboard the strip is one slider. Missing and estimated dates are also listed as text.
+
+**Usage history.** Sort by date or consumption, filter by reading quality, and show 15, 25 or 50 rows a page. Days without a reading sort last in both directions. These choices last for the visit and are not in the address.
+
+**CSV export.** Downloads every row that matches the filter, in the order on screen, as `wattline-demo-<reference>-<from>_<to>.csv`:
+
+```text
+Date,Consumption (kWh),Reading quality
+2026-03-28,13.031,Measured
+2026-03-18,,No reading
+```
+
+A missing reading has an empty value and a recorded zero is `0`. The file is built in the browser, holds no personal details and no cost, and all of its data is fictional. Text that a spreadsheet could read as a formula is prefixed with an apostrophe.
 
 ## Stack
 
 - Next.js 16 (App Router, Cache Components), React 19 and Tailwind CSS 4
 - TypeScript 6 in strict mode
 - Zod for schemas, and date-fns with `@date-fns/utc` for calendar arithmetic
-- Recharts, Phosphor icons and the `geist` font package
+- Recharts, react-day-picker, Phosphor icons and the `geist` font package
 - Vitest, React Testing Library, Playwright, ESLint and Prettier
 
 TypeScript stays below 6.1 because `eslint-config-next` requires it.
+
+`pnpm install` warns that three plugins inside `eslint-config-next` do not declare support for ESLint 10. Linting runs and the rules apply, so the versions are left as they are.
 
 ## Setup
 
@@ -75,13 +103,13 @@ flowchart TD
 | Path                                     | Contents                                        |
 | ---------------------------------------- | ----------------------------------------------- |
 | `src/app/(dashboard)`                    | The three pages, their layout and error screen  |
-| `src/components`                         | Brand, shell, theme, panels and notices         |
+| `src/components`                         | Brand, shell, theme, navigation and notices     |
 | `src/features/accounts`                  | Account schemas, URL parameters and components  |
 | `src/features/energy-usage/domain`       | Reading schemas and pure calculations           |
 | `src/features/energy-usage/data`         | Repository contract and the mock provider       |
 | `src/features/energy-usage/services`     | Usage service and view states                   |
 | `src/features/energy-usage/presentation` | Display formatting and view models              |
-| `src/features/energy-usage/components`   | Overview, chart, summary and history            |
+| `src/features/energy-usage/components`   | Filters, overview, chart, summary and history   |
 | `src/lib`                                | Dates, currency, results and the API layer      |
 | `src/server/composition.ts`              | The only place that chooses a provider          |
 | `src/mocks`                              | Demo accounts, usage profiles and the generator |
@@ -94,7 +122,9 @@ The service expands readings into a timeline with one entry per day. The summary
 
 Pages are Server Components that call `EnergyUsageService` directly, not the API. Each page renders from one `UsageReport`, so its figures, chart, table and quality counts agree. `loadUsage` turns the address into a view state, and the page handles every state.
 
-Client components are limited to the chart, the account selector, the navigation and the theme control. They receive plain data.
+Client components handle the interaction: the chart and coverage strip, the date filter, the history table, the account selector, the navigation and the theme control. They receive plain data and either write the address or re-present what the server sent. None of them fetches.
+
+One provider holds the transition that every selection change goes through, so results know when they are out of date. Dates that a client component renders on first load are written on the server, because Node and browsers can word them differently.
 
 ### Design system
 
@@ -129,6 +159,7 @@ A test pins a hash of the dataset. If you change the data on purpose, update the
 - A missing reading has no consumption value. A recorded zero is a real value of zero.
 - The daily average covers only the days with data. If two days tie for the peak, the earlier one wins.
 - The percentage change compares daily averages, and both periods need data for at least 90% of their days. Otherwise the response gives the reason that no comparison is available. The 365-day preset has no comparison because the dataset holds one year.
+- There is no chart overlay of the previous period. The service returns only its total, so an overlay would need a second series.
 - A series is daily up to 31 days, weekly up to 120 days and monthly beyond that. Weeks start on Monday, and the first and last buckets are cut to the range.
 - Cost is an estimate, not an invoice. It is the period total multiplied by one flat rate, rounded once, half up, to the penny. It excludes taxes, standing charges and time-of-use rates. The demo rates are £0.285 per kWh for the home and £0.240 for the business.
 
@@ -169,10 +200,20 @@ The service, the API and the pages do not change. `tests/support/json-energy-rep
 
 Run `pnpm test` for unit and component tests, and `pnpm test:e2e` for the browser flows. Expected values are worked out by hand, not computed by the code under test.
 
+Last run, on Node 24.24: 256 unit and component tests passed, and 36 Playwright runs passed (18 flows on desktop and mobile Chromium). The same 18 flows also passed once on desktop Firefox and WebKit, which the default configuration does not include.
+
 You can produce the empty and error states on demand:
 
 - **Empty.** Request `acc-residential-01` from 2026-03-10 to 2026-03-16, which falls inside its meter outage.
 - **Partial.** Request the same account for the whole of March 2026.
-- **Provider failure.** Pass `failingRepository(new DataProviderError("…"))` from `tests/support/failing-repository.ts` to `EnergyUsageService`.
+- **Outside the data.** Request any date after 2026-11-30.
+- **Provider failure.** Pass `failingRepository(new DataProviderError("…"))` from `tests/support/failing-repository.ts` to `EnergyUsageService`. The app has no switch for it. `tests/energy-usage/recovery.test.ts` covers a failure that succeeds on retry.
 
 `toUsageViewState` maps a service result to a view state. `loading` is each page's skeleton, and `validation-failure` covers an address that cannot be read.
+
+## Known limitations
+
+- No screen reader has been used to review the pages. Keyboard use and ARIA roles are tested.
+- On a phone, one day in a year-long coverage strip is too narrow to tap exactly. The listed dates and the history table give the same information.
+- The comparison is a summary only, with no overlay.
+- History sorting, filtering and paging are not kept after a reload.

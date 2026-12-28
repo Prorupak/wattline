@@ -1,14 +1,7 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { account, expect, overflow, test } from "./support";
 
-/** Only one of the sidebar and the mobile bars is shown at a time. */
-const account = (page: Page) => page.getByRole("combobox", { name: "Account" });
-const nav = (page: Page) => page.getByRole("navigation", { name: "Main" });
-
-test.beforeEach(({ page }) => {
-  page.on("pageerror", (error) => {
-    throw error;
-  });
-});
+const main = (page: Page) => page.getByRole("navigation", { name: "Main" });
 
 test("keeps the chosen account across the three pages", async ({ page }) => {
   await page.goto("/");
@@ -18,19 +11,19 @@ test("keeps the chosen account across the three pages", async ({ page }) => {
   await expect(page).toHaveURL(/account=acc-commercial-01/);
   await expect(page.getByText("£1,148.80")).toBeVisible();
 
-  await nav(page)
+  await main(page)
     .getByRole("link", { name: /history/i })
     .click();
   await expect(page).toHaveURL(/\/usage\?account=acc-commercial-01/);
   await expect(page.getByRole("table")).toContainText("207.7 kWh");
 
-  await nav(page)
+  await main(page)
     .getByRole("link", { name: /account/i })
     .click();
   await expect(page.getByText("WL-C-200301")).toBeVisible();
   await expect(account(page)).toHaveValue("acc-commercial-01");
 
-  await nav(page)
+  await main(page)
     .getByRole("link", { name: /overview/i })
     .click();
   await expect(page.getByText("£1,148.80")).toBeVisible();
@@ -66,9 +59,6 @@ test("never scrolls sideways on a narrow screen", async ({ page }) => {
   for (const path of ["/", "/usage", "/account"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - window.innerWidth,
-    );
-    expect(overflow, path).toBeLessThanOrEqual(0);
+    expect(await overflow(page), path).toBeLessThanOrEqual(0);
   }
 });

@@ -26,7 +26,6 @@
   /* Accents and interaction */
   --primary: light-dark(#0b7a57, #55c79e);
   --primary-foreground: light-dark(#ffffff, #06231a);
-  --accent-secondary: light-dark(#6a5fc7, #8a80e0);
   --hover: light-dark(#ecebe5, #272c2a);
   --active: light-dark(#e1efe8, #1f3a30);
   --focus: light-dark(#0b7a57, #55c79e);
@@ -41,7 +40,6 @@
 
   /* Data */
   --chart-1: light-dark(#0b7a57, #2a9d74);
-  --chart-2: light-dark(#6a5fc7, #8a80e0);
   --chart-grid: light-dark(#e9e7e1, #2b302e);
   --chart-estimated: light-dark(#0b7a57, #2a9d74);
   --chart-missing: light-dark(#8c918d, #6f7774);
@@ -68,7 +66,6 @@
   --color-divider: var(--divider);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
-  --color-accent-secondary: var(--accent-secondary);
   --color-hover: var(--hover);
   --color-active: var(--active);
   --color-focus: var(--focus);
@@ -79,7 +76,6 @@
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
   --color-chart-grid: var(--chart-grid);
   --color-chart-estimated: var(--chart-estimated);
   --color-chart-missing: var(--chart-missing);

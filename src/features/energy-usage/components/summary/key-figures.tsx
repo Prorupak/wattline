@@ -1,3 +1,8 @@
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  EqualsIcon,
+} from "@phosphor-icons/react/ssr";
 import { formatMoney } from "@/lib/currency/money";
 import type { PeriodUsage } from "../../domain/calculations/summary";
 import type { UsageReport } from "../../services/energy-usage-service";
@@ -7,7 +12,17 @@ import {
   formatKwhValue,
   formatUnitRate,
 } from "../../presentation/format";
-import { describeComparison } from "../../presentation/view-model";
+import {
+  comparisonDirection,
+  describeComparison,
+  type ChangeDirection,
+} from "../../presentation/view-model";
+
+const DIRECTION_ICONS = {
+  higher: ArrowUpIcon,
+  lower: ArrowDownIcon,
+  unchanged: EqualsIcon,
+} satisfies Record<ChangeDirection, typeof ArrowUpIcon>;
 
 type AvailableUsage = Extract<PeriodUsage, { kind: "available" }>;
 
@@ -19,6 +34,9 @@ export function KeyFigures({
   report: UsageReport;
   usage: AvailableUsage;
 }) {
+  const direction = comparisonDirection(summary.comparison);
+  const DirectionIcon = direction === null ? null : DIRECTION_ICONS[direction];
+
   return (
     <section aria-label="Summary for this period">
       <dl className="grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-[1.4fr_1.4fr_1fr_1fr] lg:gap-x-8">
@@ -60,7 +78,11 @@ export function KeyFigures({
           </dd>
         </div>
       </dl>
-      <p className="mt-4 text-body text-secondary-foreground">
+      <p className="mt-4 flex items-start gap-2 text-body text-secondary-foreground">
+        {/* Neutral on purpose: using less is not good news in every case. */}
+        {DirectionIcon === null ? null : (
+          <DirectionIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+        )}
         {describeComparison(summary.comparison)}
       </p>
     </section>

@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NavLinks } from "@/components/layout/nav-links";
 import { THEME_SCRIPT, THEME_STORAGE_KEY } from "@/components/theme/theme";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { DashboardNavigationProvider } from "@/components/navigation/dashboard-navigation";
 import { AccountSelector } from "@/features/accounts/components/account-selector";
 
 const navigation = vi.hoisted(() => ({
@@ -39,7 +40,9 @@ afterEach(() => {
 
 describe("AccountSelector", () => {
   it("shows the first account when the address names none", () => {
-    render(<AccountSelector accounts={ACCOUNTS} />);
+    render(<AccountSelector accounts={ACCOUNTS} />, {
+      wrapper: DashboardNavigationProvider,
+    });
     expect(screen.getByRole("combobox", { name: "Account" })).toHaveProperty(
       "value",
       "acc-residential-01",
@@ -48,7 +51,9 @@ describe("AccountSelector", () => {
 
   it("moves to the chosen account and stays on the same page", async () => {
     navigation.search = "from=2026-03-01&to=2026-03-31";
-    render(<AccountSelector accounts={ACCOUNTS} />);
+    render(<AccountSelector accounts={ACCOUNTS} />, {
+      wrapper: DashboardNavigationProvider,
+    });
 
     await userEvent.selectOptions(
       screen.getByRole("combobox", { name: "Account" }),
@@ -57,6 +62,7 @@ describe("AccountSelector", () => {
 
     expect(navigation.push).toHaveBeenCalledWith(
       "/usage?account=acc-commercial-01&from=2026-03-01&to=2026-03-31",
+      { scroll: false },
     );
   });
 
@@ -65,7 +71,9 @@ describe("AccountSelector", () => {
     navigation.push.mockImplementation(() => {
       startTransition(() => new Promise<void>((done) => (arrive = done)));
     });
-    render(<AccountSelector accounts={ACCOUNTS} />);
+    render(<AccountSelector accounts={ACCOUNTS} />, {
+      wrapper: DashboardNavigationProvider,
+    });
     const select = screen.getByRole("combobox", { name: "Account" });
 
     await userEvent.selectOptions(select, "acc-commercial-01");
@@ -79,7 +87,9 @@ describe("AccountSelector", () => {
 
   it("does not claim an account that does not exist", () => {
     navigation.search = "account=acc-unknown";
-    render(<AccountSelector accounts={ACCOUNTS} />);
+    render(<AccountSelector accounts={ACCOUNTS} />, {
+      wrapper: DashboardNavigationProvider,
+    });
     expect(screen.getByRole("combobox", { name: "Account" })).toHaveProperty(
       "value",
       "",

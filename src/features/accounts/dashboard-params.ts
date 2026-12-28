@@ -1,5 +1,8 @@
-import { dateRangeSchema } from "@/lib/dates/date-range";
-import type { RangeSelection } from "@/lib/dates/range-selection";
+import {
+  parseRange,
+  type RangeInputProblem,
+  type RangeSelection,
+} from "@/lib/dates/range-selection";
 import { err, ok, type Result } from "@/lib/result";
 import { accountIdSchema, type AccountId } from "./domain/account";
 
@@ -15,6 +18,18 @@ const DEFAULT_SELECTION: RangeSelection = { kind: "preset", days: 30 };
 
 /** The parameters that survive navigation between dashboard pages. */
 const CONTEXT_PARAMS = ["account", "from", "to"] as const;
+
+const RANGE_MESSAGES = {
+  incomplete: "The address needs both a from and a to date.",
+  invalid: "Dates must be real calendar dates written as YYYY-MM-DD.",
+  reversed: "The end date must not be before the start date.",
+} satisfies Record<RangeInputProblem, string>;
+
+/** A repeated parameter arrives as a list, which is never a date. */
+function asText(value: string | string[] | undefined): string {
+  if (value === undefined) return "";
+  return typeof value === "string" ? value : value.join(",");
+}
 
 export function parseDashboardParams({
   account,
@@ -32,29 +47,26 @@ export function parseDashboardParams({
 
   let selection = DEFAULT_SELECTION;
   if (from !== undefined || to !== undefined) {
-    const parsed = dateRangeSchema.safeParse({ from, to });
-    if (parsed.success) selection = { kind: "custom", range: parsed.data };
-    else {
-      messages.push(
-        "The date range needs a from and a to date written as YYYY-MM-DD, in that order.",
-      );
-    }
+    const parsed = parseRange({ from: asText(from), to: asText(to) });
+    if (parsed.ok) selection = { kind: "custom", range: parsed.value };
+    else messages.push(RANGE_MESSAGES[parsed.error]);
   }
 
   return messages.length > 0 ? err(messages) : ok({ accountId, selection });
 }
 
+export type ContextChanges = Partial<
+  Record<(typeof CONTEXT_PARAMS)[number], string>
+>;
+
 export function dashboardHref(
   pathname: string,
   current: Pick<URLSearchParams, "get">,
-  changes: { account?: string } = {},
+  changes: ContextChanges = {},
 ): string {
   const next = new URLSearchParams();
   for (const name of CONTEXT_PARAMS) {
-    const value =
-      name === "account"
-        ? (changes.account ?? current.get(name))
-        : current.get(name);
+    const value = changes[name] ?? current.get(name);
     if (value !== null) next.set(name, value);
   }
   const query = next.toString();
