@@ -123,3 +123,14 @@ test("lets the latest choice win over a slower, older one", async ({
   await expect(page.getByText(/^Updating to/)).toBeHidden();
   await expect(preset(page, 7)).toHaveAttribute("aria-pressed", "true");
 });
+
+test("leads from the coverage strip to the same days as a table", async ({
+  page,
+}) => {
+  await page.goto("/?from=2026-03-01&to=2026-03-31");
+  await page
+    .getByRole("link", { name: "List every day with its reading quality" })
+    .click();
+  await expect(page).toHaveURL(/\/usage\?from=2026-03-01&to=2026-03-31/);
+  await expect(page.getByText("31 readings match")).toBeVisible();
+});

@@ -55,6 +55,12 @@ export function Overview({
               label={`${title} in kWh, ${formatDateRange(range)}. The usage history table lists every day.`}
             />
             <CoverageStrip groups={toCoverageGroups(series, days)} />
+            <Link
+              href={historyHref}
+              className="mt-2 inline-flex min-h-11 items-center text-caption font-medium text-primary underline sm:min-h-6"
+            >
+              List every day with its reading quality
+            </Link>
             {points.some((point) => point.shortened) ? (
               <p className="mt-3 text-caption text-muted-foreground">
                 * Part {series.granularity}: the bar adds up only the days
