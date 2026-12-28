@@ -5,11 +5,16 @@ const PORT = 3201;
 
 export default defineConfig({
   testDir: "e2e-failure",
+  // Kept apart, so this run does not clear the main run's traces.
+  outputDir: "test-results/failure",
   forbidOnly: true,
   reporter: "list",
   // One flag file breaks the whole server, so the tests take turns.
   workers: 1,
-  use: { baseURL: `http://localhost:${PORT}` },
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    trace: "retain-on-failure",
+  },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "mobile", use: { ...devices["Pixel 7"] } },
