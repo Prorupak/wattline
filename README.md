@@ -6,27 +6,43 @@ Every account and reading is fictional. The project has no link to any energy su
 
 ## Status
 
-The data foundation is complete: domain model, demo dataset, repository, service, API and tests. The dashboard is not built. The page at `/` only checks that the foundation works.
+The data foundation and the dashboard are complete: overview, usage history, account information, light and dark themes and responsive layouts. Date pickers, chart comparison, sorting, pagination and CSV export are not built yet.
+
+## Pages
+
+| Route      | Shows                                                                                  |
+| ---------- | -------------------------------------------------------------------------------------- |
+| `/`        | Total use, estimated cost, daily average, peak day, consumption chart and data quality |
+| `/usage`   | Every day of the period, with consumption and reading quality                          |
+| `/account` | Account, meter, tariff and data coverage                                               |
+
+The address holds the context, so a view can be shared or reloaded:
+
+- `?account=acc-commercial-01` selects an account. Without it the first account is shown.
+- `?from=2026-03-01&to=2026-03-31` shows any covered range on `/` and `/usage`. Without it the pages show the latest 30 days of coverage. There is no date picker yet.
+
+Good ranges to try on the home account: March 2026 (partial), 10 to 16 March 2026 (empty) and July 2026 (contains a recorded zero).
 
 ## Stack
 
 - Next.js 16 (App Router, Cache Components), React 19 and Tailwind CSS 4
 - TypeScript 6 in strict mode
 - Zod for schemas, and date-fns with `@date-fns/utc` for calendar arithmetic
-- Vitest, ESLint and Prettier
+- Recharts, Phosphor icons and the `geist` font package
+- Vitest, React Testing Library, Playwright, ESLint and Prettier
 
 TypeScript stays below 6.1 because `eslint-config-next` requires it.
 
 ## Setup
 
-You need Node.js 24.15 or later and pnpm 10. The app reads no environment variables and needs no accounts. `next build` downloads the Geist font from Google Fonts.
+You need Node.js 24.15 or later and pnpm 10. The app reads no environment variables and needs no accounts.
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-Open <http://localhost:3000>.
+Open <http://localhost:3000>. Before the first `pnpm test:e2e`, run `pnpm exec playwright install chromium`.
 
 ## Scripts
 
@@ -37,6 +53,7 @@ Open <http://localhost:3000>.
 | `pnpm lint`                        | Run ESLint and fail on warnings               |
 | `pnpm typecheck`                   | Generate the route types, then run `tsc`      |
 | `pnpm test`, `pnpm test:watch`     | Run the tests once, or on every change        |
+| `pnpm test:e2e`                    | Build, serve and run the Playwright flows     |
 | `pnpm format`, `pnpm format:check` | Format the files, or report unformatted files |
 
 ## Architecture
@@ -55,19 +72,33 @@ flowchart TD
   Composition -- creates --> Service
 ```
 
-| Path                                 | Contents                                        |
-| ------------------------------------ | ----------------------------------------------- |
-| `src/features/accounts/domain`       | Account and tariff schemas                      |
-| `src/features/energy-usage/domain`   | Reading schemas and pure calculations           |
-| `src/features/energy-usage/data`     | Repository contract and the mock provider       |
-| `src/features/energy-usage/services` | Usage service and view states                   |
-| `src/lib`                            | Dates, currency, results and the API layer      |
-| `src/server/composition.ts`          | The only place that chooses a provider          |
-| `src/mocks`                          | Demo accounts, usage profiles and the generator |
+| Path                                     | Contents                                        |
+| ---------------------------------------- | ----------------------------------------------- |
+| `src/app/(dashboard)`                    | The three pages, their layout and error screen  |
+| `src/components`                         | Brand, shell, theme, panels and notices         |
+| `src/features/accounts`                  | Account schemas, URL parameters and components  |
+| `src/features/energy-usage/domain`       | Reading schemas and pure calculations           |
+| `src/features/energy-usage/data`         | Repository contract and the mock provider       |
+| `src/features/energy-usage/services`     | Usage service and view states                   |
+| `src/features/energy-usage/presentation` | Display formatting and view models              |
+| `src/features/energy-usage/components`   | Overview, chart, summary and history            |
+| `src/lib`                                | Dates, currency, results and the API layer      |
+| `src/server/composition.ts`              | The only place that chooses a provider          |
+| `src/mocks`                              | Demo accounts, usage profiles and the generator |
 
 Domain code cannot import React, Next.js, a chart library or an outer layer. ESLint enforces the rule, and it also bans `any`, type assertions, non-null assertions and `@ts-` comments.
 
 The service expands readings into a timeline with one entry per day. The summary, the series and the daily history all come from that timeline, so their totals agree.
+
+### Frontend
+
+Pages are Server Components that call `EnergyUsageService` directly, not the API. Each page renders from one `UsageReport`, so its figures, chart, table and quality counts agree. `loadUsage` turns the address into a view state, and the page handles every state.
+
+Client components are limited to the chart, the account selector, the navigation and the theme control. They receive plain data.
+
+### Design system
+
+Tokens live in `src/app/globals.css`. Each colour is declared once with `light-dark()`. The theme control sets `data-theme` on `<html>`, a small script applies a saved choice before the first paint, and "System" removes the attribute. Estimated readings are hatched and missing days are dashed, so neither depends on colour.
 
 ### Dates
 
@@ -132,11 +163,11 @@ A valid range without any data returns 200, with `summary.usage.kind` set to `"n
 3. Add the class to the contract suite in `tests/energy-usage/repositories.test.ts`.
 4. Create the class in `src/server/composition.ts` in place of `MockEnergyRepository`.
 
-The service, the API and the page do not change. `tests/support/json-energy-repository.ts` is a small example that parses untrusted JSON.
+The service, the API and the pages do not change. `tests/support/json-energy-repository.ts` is a small example that parses untrusted JSON.
 
 ## Testing
 
-Run `pnpm test`. Expected values are worked out by hand, not computed by the code under test.
+Run `pnpm test` for unit and component tests, and `pnpm test:e2e` for the browser flows. Expected values are worked out by hand, not computed by the code under test.
 
 You can produce the empty and error states on demand:
 
@@ -144,4 +175,4 @@ You can produce the empty and error states on demand:
 - **Partial.** Request the same account for the whole of March 2026.
 - **Provider failure.** Pass `failingRepository(new DataProviderError("…"))` from `tests/support/failing-repository.ts` to `EnergyUsageService`.
 
-`toUsageViewState` maps a service result to a view state. The `loading` and `validation-failure` states are typed for a future client.
+`toUsageViewState` maps a service result to a view state. `loading` is each page's skeleton, and `validation-failure` covers an address that cannot be read.

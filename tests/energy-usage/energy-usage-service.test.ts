@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { accountIdSchema } from "@/features/accounts/domain/account";
 import { MockEnergyRepository } from "@/features/energy-usage/data/providers/mock-energy-repository";
 import { DataProviderError } from "@/features/energy-usage/data/repositories/energy-repository";
@@ -154,10 +154,13 @@ describe("view state", () => {
   );
 
   it("is provider-failure, without the cause, when the provider fails", async () => {
-    const service = new EnergyUsageService(
-      failingRepository(new DataProviderError("connection refused")),
-    );
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const cause = new DataProviderError("connection refused");
+    const service = new EnergyUsageService(failingRepository(cause));
+
     expect(await stateOf(service)).toEqual({ status: "provider-failure" });
+    expect(log).toHaveBeenCalledExactlyOnceWith(expect.any(String), cause);
+    log.mockRestore();
   });
 
   it("lets a programming error escape", async () => {

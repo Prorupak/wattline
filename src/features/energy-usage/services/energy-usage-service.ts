@@ -49,6 +49,7 @@ async function catchProviderFailure<T, E>(
     return await operation();
   } catch (error) {
     if (error instanceof DataProviderError) {
+      console.error("Energy data provider failed", error);
       return err({ kind: "provider-failure", cause: error });
     }
     throw error;

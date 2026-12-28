@@ -1,66 +1,137 @@
 @import "tailwindcss";
 
+/*
+ * Every colour is declared once as light-dark(light, dark). The system
+ * preference applies unless data-theme on <html> pins one scheme.
+ */
 :root {
   color-scheme: light dark;
-  --background: #f7f8f7;
-  --foreground: #14211c;
-  --card: #ffffff;
-  --card-foreground: #14211c;
-  --muted: #e9edeb;
-  --muted-foreground: #55635d;
-  --border: #d5dcd8;
-  --primary: #0b6b4f;
-  --primary-foreground: #ffffff;
-  --success: #1c7440;
-  --success-foreground: #ffffff;
-  --warning: #8f5600;
-  --warning-foreground: #ffffff;
-  --destructive: #b3261e;
-  --destructive-foreground: #ffffff;
+
+  /* Canvas and surfaces */
+  --background: light-dark(#f4f3ef, #131514);
+  --card: light-dark(#ffffff, #1c1f1e);
+  --card-elevated: light-dark(#ffffff, #252928);
+  --muted: light-dark(#ebeae4, #282d2b);
+
+  /* Text */
+  --foreground: light-dark(#17201c, #ecefed);
+  --card-foreground: light-dark(#17201c, #ecefed);
+  --secondary-foreground: light-dark(#3d4843, #c5ccc8);
+  --muted-foreground: light-dark(#58625d, #9ca5a1);
+
+  /* Lines */
+  --border: light-dark(#d9d7cf, #363c39);
+  --divider: light-dark(#e9e7e1, #2b302e);
+
+  /* Accents and interaction */
+  --primary: light-dark(#0b7a57, #55c79e);
+  --primary-foreground: light-dark(#ffffff, #06231a);
+  --accent-secondary: light-dark(#6a5fc7, #8a80e0);
+  --hover: light-dark(#ecebe5, #272c2a);
+  --active: light-dark(#e1efe8, #1f3a30);
+  --focus: light-dark(#0b7a57, #55c79e);
+
+  /* Status */
+  --success: light-dark(#1c7440, #6fd08c);
+  --success-foreground: light-dark(#ffffff, #08240f);
+  --warning: light-dark(#8a5300, #f0b45a);
+  --warning-foreground: light-dark(#ffffff, #2b1a00);
+  --destructive: light-dark(#b3261e, #f2867d);
+  --destructive-foreground: light-dark(#ffffff, #360a06);
+
+  /* Data */
+  --chart-1: light-dark(#0b7a57, #2a9d74);
+  --chart-2: light-dark(#6a5fc7, #8a80e0);
+  --chart-grid: light-dark(#e9e7e1, #2b302e);
+  --chart-estimated: light-dark(#0b7a57, #2a9d74);
+  --chart-missing: light-dark(#8c918d, #6f7774);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0d1411;
-    --foreground: #e8eeeb;
-    --card: #151e1a;
-    --card-foreground: #e8eeeb;
-    --muted: #1f2a25;
-    --muted-foreground: #9fada7;
-    --border: #2c3933;
-    --primary: #5fd3a8;
-    --primary-foreground: #06251a;
-    --success: #6fd08c;
-    --success-foreground: #08240f;
-    --warning: #f0b45a;
-    --warning-foreground: #2b1a00;
-    --destructive: #f2867d;
-    --destructive-foreground: #360a06;
-  }
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
+  --color-card-elevated: var(--card-elevated);
   --color-card-foreground: var(--card-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-secondary-foreground: var(--secondary-foreground);
   --color-border: var(--border);
+  --color-divider: var(--divider);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-accent-secondary: var(--accent-secondary);
+  --color-hover: var(--hover);
+  --color-active: var(--active);
+  --color-focus: var(--focus);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-estimated: var(--chart-estimated);
+  --color-chart-missing: var(--chart-missing);
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+}
+
+@theme {
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.375rem;
+  --text-section: 1rem;
+  --text-section--line-height: 1.5rem;
+  --text-title: 1.5rem;
+  --text-title--line-height: 2rem;
+  --text-title--letter-spacing: -0.015em;
+  --text-figure: 1.5rem;
+  --text-figure--line-height: 2rem;
+  --text-figure--letter-spacing: -0.015em;
+  --text-hero: 2.5rem;
+  --text-hero--line-height: 2.75rem;
+  --text-hero--letter-spacing: -0.03em;
+
+  --radius-control: 0.25rem;
+  --radius-panel: 0.5rem;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Estimated readings: hatched, so they differ from measured ones without colour. */
+.hatch-estimated {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--chart-estimated) 0 2px,
+    transparent 2px 4px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

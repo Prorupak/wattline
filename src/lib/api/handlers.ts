@@ -31,7 +31,6 @@ function usageFailure(error: UsageError): Response {
         details: { requested: error.requested, coverage: error.coverage },
       });
     case "provider-failure":
-      console.error("Energy data provider failed", error.cause);
       return failure({
         code: "PROVIDER_FAILURE",
         message: "The energy data provider is unavailable. Try again later.",
