@@ -32,9 +32,14 @@ export function parseAccountParams(params: {
 export function parseUsageParams(
   query: URLSearchParams,
 ): Result<{ accountId: AccountId; range: DateRange }, ParamIssue[]> {
+  // A repeated parameter stays a list, which no schema accepts.
+  const read = (name: string) => {
+    const values = query.getAll(name);
+    return values.length > 1 ? values : (values[0] ?? null);
+  };
   const parsed = usageParamsSchema.safeParse({
-    accountId: query.get("accountId"),
-    range: { from: query.get("from"), to: query.get("to") },
+    accountId: read("accountId"),
+    range: { from: read("from"), to: read("to") },
   });
   return parsed.success ? ok(parsed.data) : err(toParamIssues(parsed.error));
 }

@@ -35,11 +35,15 @@ export function DateRangeFilter({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { pending, navigate } = useDashboardNavigation();
-  const [isOpen, setOpen] = useState(false);
-  // A route that is hidden keeps its state. A dialog should not come back with it.
-  useLayoutEffect(() => () => setOpen(false), []);
-
   const current = new URLSearchParams(pending?.query ?? searchParams);
+  // The dialog belongs to the selection it was opened on. A draft made from one
+  // range must not stay open over another, as after the back button.
+  const [openedOn, setOpenedOn] = useState<string | null>(null);
+  if (openedOn !== null && openedOn !== current.toString()) setOpenedOn(null);
+  const isOpen = openedOn !== null;
+  // A route that is hidden keeps its state. A dialog should not come back with it.
+  useLayoutEffect(() => () => setOpenedOn(null), []);
+
   // While a choice is loading, the control shows the choice.
   const incoming =
     pending === null
@@ -85,7 +89,7 @@ export function DateRangeFilter({
           type="button"
           aria-haspopup="dialog"
           aria-pressed={isCustom}
-          onClick={() => setOpen(true)}
+          onClick={() => setOpenedOn(current.toString())}
           className={`${SEGMENT} col-span-4 inline-flex items-center justify-center gap-2 border-t sm:border-t-0 sm:border-l`}
         >
           <CalendarBlankIcon aria-hidden className="size-4" />
@@ -105,9 +109,9 @@ export function DateRangeFilter({
               : null
           }
           coverage={coverage}
-          onClose={() => setOpen(false)}
+          onClose={() => setOpenedOn(null)}
           onApply={(applied) => {
-            setOpen(false);
+            setOpenedOn(null);
             choose(applied);
           }}
         />

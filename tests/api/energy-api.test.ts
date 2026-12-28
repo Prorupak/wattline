@@ -122,6 +122,18 @@ describe("invalid requests", () => {
     });
   });
 
+  it.each(["accountId", "from", "to"])(
+    "rejects a repeated %s",
+    async (parameter) => {
+      const query = usageQuery({});
+      query.append(parameter, query.get(parameter) ?? "");
+      expect(await read(await api.getUsage(query))).toMatchObject({
+        status: 400,
+        body: { error: { code: "VALIDATION_ERROR", details: [{ parameter }] } },
+      });
+    },
+  );
+
   it("rejects a malformed account id in the path", async () => {
     expect(
       await read(await api.getAccount({ accountId: "Not An Id" })),

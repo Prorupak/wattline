@@ -68,7 +68,6 @@ export function RangeCalendar({
       onMonthChange={onMonthChange}
       startMonth={first}
       endMonth={last}
-      today={last}
       disabled={[{ before: first }, { after: last }]}
       classNames={CLASS_NAMES}
     />

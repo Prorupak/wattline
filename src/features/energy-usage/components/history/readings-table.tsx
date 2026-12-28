@@ -56,7 +56,7 @@ export function ReadingsTable({
   sorting?: Sorting;
 }) {
   return (
-    <table className="w-full text-body">
+    <table className="w-full text-body max-[22.5rem]:text-caption">
       <caption className="sr-only">{caption}</caption>
       <thead>
         <tr className="border-b border-border text-left text-caption text-muted-foreground">
