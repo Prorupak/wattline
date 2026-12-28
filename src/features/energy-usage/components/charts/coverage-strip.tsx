@@ -24,7 +24,7 @@ export function CoverageStrip({
   groups: { key: string; days: Timeline }[];
 }) {
   return (
-    <div>
+    <div className="mt-1.5">
       <div
         aria-hidden="true"
         className="flex h-3"
