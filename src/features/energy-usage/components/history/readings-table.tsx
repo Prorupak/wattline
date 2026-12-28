@@ -35,7 +35,10 @@ export function ReadingsTable({
       <tbody>
         {days.map((day) => (
           <tr key={day.date} className="border-b border-divider last:border-0">
-            <th scope="row" className="py-2.5 pr-3 text-left font-normal">
+            <th
+              scope="row"
+              className="py-2.5 pr-3 text-left font-normal whitespace-nowrap"
+            >
               <time dateTime={day.date}>{format(day.date)}</time>
             </th>
             <td className="py-2.5 pr-3 text-right tabular-nums">
