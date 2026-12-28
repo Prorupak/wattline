@@ -62,3 +62,22 @@ test("never scrolls sideways on a narrow screen", async ({ page }) => {
     expect(await overflow(page), path).toBeLessThanOrEqual(0);
   }
 });
+
+test("keeps each summary figure on one line beside the sidebar", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto("/?account=acc-commercial-01&from=2025-12-01&to=2026-11-30");
+  const figures = page
+    .getByRole("region", { name: "Summary for this period" })
+    .locator("dd:first-of-type");
+  await expect(figures).toHaveCount(4);
+  for (const figure of await figures.all()) {
+    const lines = await figure.evaluate(
+      (element) =>
+        element.getBoundingClientRect().height /
+        parseFloat(getComputedStyle(element).lineHeight),
+    );
+    expect(Math.round(lines)).toBe(1);
+  }
+});

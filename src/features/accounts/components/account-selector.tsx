@@ -1,9 +1,12 @@
 "use client";
 
 import { CaretUpDownIcon, CircleNotchIcon } from "@phosphor-icons/react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useId } from "react";
-import { useDashboardNavigation } from "@/components/navigation/dashboard-navigation";
+import {
+  useDashboardNavigation,
+  useSelectedQuery,
+} from "@/components/navigation/dashboard-navigation";
 import { dashboardHref } from "../dashboard-params";
 
 export type AccountOption = {
@@ -24,9 +27,8 @@ export function AccountSelector({
 }) {
   const id = useId();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   const { pending, navigate } = useDashboardNavigation();
-  const current = new URLSearchParams(pending?.query ?? searchParams);
+  const current = new URLSearchParams(useSelectedQuery());
   const requested = current.get("account") ?? accounts[0]?.id ?? "";
   const isKnown = accounts.some((account) => account.id === requested);
 

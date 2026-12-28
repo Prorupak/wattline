@@ -32,9 +32,13 @@ export function parseAccountParams(params: {
 export function parseUsageParams(
   query: URLSearchParams,
 ): Result<{ accountId: AccountId; range: DateRange }, ParamIssue[]> {
+  const valueOrRepeats = (name: string) => {
+    const values = query.getAll(name);
+    return values.length > 1 ? values : (values[0] ?? null);
+  };
   const parsed = usageParamsSchema.safeParse({
-    accountId: query.get("accountId"),
-    range: { from: query.get("from"), to: query.get("to") },
+    accountId: valueOrRepeats("accountId"),
+    range: { from: valueOrRepeats("from"), to: valueOrRepeats("to") },
   });
   return parsed.success ? ok(parsed.data) : err(toParamIssues(parsed.error));
 }

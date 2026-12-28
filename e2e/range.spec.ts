@@ -5,6 +5,7 @@ import {
   fillRange,
   nav,
   openCustomRange,
+  overflow,
   preset,
   test,
 } from "./support";
@@ -122,4 +123,72 @@ test("lets the latest choice win over a slower, older one", async ({
   await expect(page.getByText("7 of 7 days have a reading")).toBeVisible();
   await expect(page.getByText(/^Updating to/)).toBeHidden();
   await expect(preset(page, 7)).toHaveAttribute("aria-pressed", "true");
+});
+
+test("leads from the coverage strip to the same days as a table", async ({
+  page,
+}) => {
+  await page.goto("/?from=2026-03-01&to=2026-03-31");
+  await page
+    .getByRole("link", { name: "List every day with its reading quality" })
+    .click();
+  await expect(page).toHaveURL(/\/usage\?from=2026-03-01&to=2026-03-31/);
+  await expect(page.getByText("31 readings match")).toBeVisible();
+});
+
+test("keeps a loading choice when the page changes before it lands", async ({
+  page,
+}) => {
+  await page.goto("/");
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route(/acc-commercial-01/, async (route) => {
+    await held;
+    await route.continue().catch(() => {});
+  });
+
+  await account(page).selectOption("acc-commercial-01");
+  await expect(page.getByText(/^Updating to/)).toBeVisible();
+  await nav(page, /history/i).click();
+  release();
+
+  await expect(page).toHaveURL(/\/usage\?account=acc-commercial-01/);
+  await expect(account(page)).toHaveValue("acc-commercial-01");
+});
+
+test("closes the date dialog when the browser goes back", async ({ page }) => {
+  await page.goto("/?from=2026-06-01&to=2026-06-10");
+  await preset(page, 90).click();
+  await expect(page).toHaveURL(/from=2026-09-02/);
+  await openCustomRange(page);
+  await page.goBack();
+  await expect(page).toHaveURL(/from=2026-06-01/);
+  await expect(dialog(page)).toBeHidden();
+});
+
+test("fits the history table on the narrowest phones", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const path of [
+    "/",
+    "/usage",
+    "/usage?account=acc-commercial-01",
+    "/account",
+  ]) {
+    await page.goto(path);
+    await expect(page.locator("main h1")).toBeVisible();
+    expect(await overflow(page), path).toBeLessThanOrEqual(0);
+  }
+});
+
+test("does not announce the last day of the data as today", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await openCustomRange(page);
+  await expect(
+    dialog(page).getByRole("button", { name: /30 November 2026/ }),
+  ).toBeVisible();
+  await expect(
+    dialog(page).getByRole("button", { name: /^Today/ }),
+  ).toHaveCount(0);
 });

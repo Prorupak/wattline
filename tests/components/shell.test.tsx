@@ -100,7 +100,9 @@ describe("AccountSelector", () => {
 describe("NavLinks", () => {
   it("marks the current page and keeps the selected account", () => {
     navigation.search = "account=acc-commercial-01";
-    render(<NavLinks variant="sidebar" />);
+    render(<NavLinks variant="sidebar" />, {
+      wrapper: DashboardNavigationProvider,
+    });
 
     const current = screen.getByRole("link", { name: "Usage history" });
     expect(current.getAttribute("aria-current")).toBe("page");

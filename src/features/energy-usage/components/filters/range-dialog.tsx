@@ -109,6 +109,11 @@ export function RangeDialog({
     <dialog
       ref={dialog}
       aria-labelledby={id}
+      // Escape. The close event comes later, and a reopen that beat it was lost.
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
       // A close event can arrive after the dialog has already reopened.
       onClose={() => dialog.current?.open === false && onClose()}
       className="m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-panel border border-border bg-card p-4 text-foreground backdrop:bg-black/50 sm:m-auto sm:w-[22rem] sm:rounded-panel"

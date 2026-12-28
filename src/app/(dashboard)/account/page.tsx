@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { PageHeader } from "@/components/layout/page-header";
 import { PendingRegion } from "@/components/navigation/pending-region";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { AccountDetails } from "@/features/accounts/components/account-details";
@@ -24,7 +25,10 @@ async function Content({
       {state.status === "success" ? (
         <AccountDetails account={state.account} />
       ) : (
-        <UnavailableNotice state={state} pathname="/account" />
+        <>
+          <PageHeader title="Account information" />
+          <UnavailableNotice state={state} pathname="/account" />
+        </>
       )}
     </PendingRegion>
   );
