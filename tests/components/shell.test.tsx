@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { runInThisContext } from "node:vm";
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { startTransition } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NavLinks } from "@/components/layout/nav-links";
 import { THEME_SCRIPT, THEME_STORAGE_KEY } from "@/components/theme/theme";
@@ -31,7 +32,10 @@ beforeEach(() => {
   window.localStorage.clear();
   delete document.documentElement.dataset.theme;
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 describe("AccountSelector", () => {
   it("shows the first account when the address names none", () => {
@@ -54,6 +58,23 @@ describe("AccountSelector", () => {
     expect(navigation.push).toHaveBeenCalledWith(
       "/usage?account=acc-commercial-01&from=2026-03-01&to=2026-03-31",
     );
+  });
+
+  it("keeps the chosen account while the navigation is pending", async () => {
+    let arrive = () => {};
+    navigation.push.mockImplementation(() => {
+      startTransition(() => new Promise<void>((done) => (arrive = done)));
+    });
+    render(<AccountSelector accounts={ACCOUNTS} />);
+    const select = screen.getByRole("combobox", { name: "Account" });
+
+    await userEvent.selectOptions(select, "acc-commercial-01");
+
+    expect(select).toHaveProperty("value", "acc-commercial-01");
+    await act(() => {
+      arrive();
+      return Promise.resolve();
+    });
   });
 
   it("does not claim an account that does not exist", () => {
@@ -95,6 +116,20 @@ describe("theme", () => {
     await userEvent.click(screen.getByRole("radio", { name: "System" }));
     expect(document.documentElement.dataset.theme).toBeUndefined();
     expect(screen.getByRole("radio", { name: "System" })).toHaveProperty(
+      "checked",
+      true,
+    );
+  });
+
+  it("shows the choice even when it cannot be saved", async () => {
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+    render(<ThemeToggle />);
+
+    await userEvent.click(screen.getByRole("radio", { name: "Dark" }));
+
+    expect(screen.getByRole("radio", { name: "Dark" })).toHaveProperty(
       "checked",
       true,
     );

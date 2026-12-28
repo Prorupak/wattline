@@ -2,7 +2,7 @@
 
 import { CaretUpDownIcon, CircleNotchIcon } from "@phosphor-icons/react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useId, useTransition } from "react";
+import { useId, useOptimistic, useTransition } from "react";
 import { dashboardHref } from "../dashboard-params";
 
 export type AccountOption = {
@@ -26,7 +26,9 @@ export function AccountSelector({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
-  const requested = searchParams.get("account") ?? accounts[0]?.id ?? "";
+  const [requested, setRequested] = useOptimistic(
+    searchParams.get("account") ?? accounts[0]?.id ?? "",
+  );
   const isKnown = accounts.some((account) => account.id === requested);
 
   return (
@@ -50,7 +52,11 @@ export function AccountSelector({
             const href = dashboardHref(pathname, searchParams, {
               account: event.target.value,
             });
-            startTransition(() => router.push(href));
+            const account = event.target.value;
+            startTransition(() => {
+              setRequested(account);
+              router.push(href);
+            });
           }}
           className="h-11 w-full appearance-none truncate rounded-control border border-border bg-card pr-8 pl-3 text-body font-medium hover:bg-hover"
         >
