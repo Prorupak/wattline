@@ -8,9 +8,12 @@ import {
 } from "@/features/energy-usage/presentation/format";
 import { loadUsage } from "@/features/energy-usage/presentation/load-usage";
 import {
+  comparisonDirection,
   describeComparison,
+  qualitySpans,
   lastReadingDate,
   toChartPoints,
+  toCoverageGroups,
 } from "@/features/energy-usage/presentation/view-model";
 import { dateRange } from "@/lib/dates/date-range";
 import { isoDate } from "@/lib/dates/iso-date";
@@ -136,6 +139,61 @@ describe("describeComparison", () => {
         percentageChange: -3.46,
       }),
     ).toMatch(/^Daily average 3\.5% lower than 2\s?–\s?31 Oct 2026\.$/);
+  });
+});
+
+describe("comparison wording", () => {
+  it.each([
+    ["insufficient-current-data"],
+    ["insufficient-previous-data"],
+  ] as const)("states the coverage rule for %s", (reason) => {
+    expect(describeComparison({ kind: "unavailable", reason })).toMatch(
+      /at least 90% of days/,
+    );
+  });
+
+  it.each([
+    [12, "higher"],
+    [-12, "lower"],
+    [0.01, "unchanged"],
+  ] as const)("reads a change of %d%% as %s", (percentageChange, direction) => {
+    expect(
+      comparisonDirection({
+        kind: "comparable",
+        previousRange: dateRange("2026-10-02", "2026-10-31"),
+        previousTotalWh: wattHours(1000),
+        percentageChange,
+      }),
+    ).toBe(direction);
+  });
+});
+
+describe("coverage details", () => {
+  it("joins neighbouring days into spans", async () => {
+    // Lost days inside this range: 9 to 18 March.
+    const report = await residentialReport("2026-03-01", "2026-03-31");
+    const [first, ...rest] = qualitySpans(report.days, "missing");
+
+    expect(first).toMatch(/^9\s?–\s?18 Mar 2026$/);
+    expect(rest).toEqual([]);
+
+    const november = await residentialReport("2026-11-10", "2026-11-14");
+    expect(qualitySpans(november.days, "estimated")).toEqual([
+      expect.stringMatching(/^12\s?–\s?13 Nov 2026$/),
+    ]);
+  });
+
+  it("names every day of the strip", async () => {
+    const report = await residentialReport("2026-11-10", "2026-11-12");
+    const groups = toCoverageGroups(report.series, report.days);
+
+    expect(
+      groups.flatMap((group) => group.days.map((day) => day.label)),
+    ).toEqual([
+      "10 Nov 2026: Measured",
+      "11 Nov 2026: No reading",
+      "12 Nov 2026: Estimated",
+    ]);
   });
 });
 

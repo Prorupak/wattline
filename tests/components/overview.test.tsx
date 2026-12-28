@@ -79,6 +79,7 @@ describe("DataQuality", () => {
     const report = await residentialReport("2026-11-01", "2026-11-30");
     render(
       <DataQuality
+        days={report.days}
         summary={{
           ...report.summary,
           availableDays: 57,

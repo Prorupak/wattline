@@ -11,7 +11,8 @@ async function violations(code: string, filePath: string): Promise<string[]> {
   );
 }
 
-describe("type-safety lint rules", () => {
+// The first case loads the type checker, which can outlast the default timeout.
+describe("type-safety lint rules", { timeout: 30_000 }, () => {
   it.each([
     [
       "explicit any",

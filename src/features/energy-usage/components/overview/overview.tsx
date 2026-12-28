@@ -52,7 +52,7 @@ export function Overview({
         {usage.kind === "no-data" ? (
           <div className="grid gap-6">
             <EmptyNotice report={report} pathname="/" />
-            <DataQuality summary={summary} />
+            <DataQuality summary={summary} days={days} />
           </div>
         ) : (
           <div className="grid gap-8">
@@ -97,7 +97,7 @@ export function Overview({
                   dateStyle="short"
                 />
               </Panel>
-              <DataQuality summary={summary} />
+              <DataQuality summary={summary} days={days} />
             </div>
           </div>
         )}
